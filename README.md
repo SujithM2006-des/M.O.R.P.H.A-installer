@@ -14,6 +14,9 @@ JARVIS by Aditya Dewaskar. MIT License.
 **[JARVIS-Setup-2.0.0.exe](JARVIS-Setup-2.0.0.exe)** (5 MB) — click it, then
 **Download raw file**.
 
+To remove it later: **[JARVIS-Uninstall.exe](JARVIS-Uninstall.exe)** (2 MB) —
+see [Uninstalling](#repair-update-uninstall).
+
 The setup file is small: it downloads what it needs while it installs.
 
 ## What you need
@@ -77,9 +80,25 @@ the "Hey Jarvis" wake word.
 ## Repair, update, uninstall
 
 - **Repair:** run the setup file again — it skips what is already done.
-- **Uninstall:** Windows Settings → Apps → J.A.R.V.I.S. → Uninstall (or the
-  Start menu entry). It asks whether to also delete your settings and data;
-  the default keeps them, for a later reinstall.
+- **Uninstall:**
+  - **`JARVIS-Uninstall.exe`** (the separate uninstaller, from this page)
+    removes J.A.R.V.I.S. **completely**: the installed copy *and* any other
+    J.A.R.V.I.S. folder on the PC (for example a project folder), so
+    J.A.R.V.I.S. and its popup can no longer be opened. It first **shows
+    exactly what it found** and asks before deleting anything.
+  - Windows Settings → Apps → J.A.R.V.I.S. → Uninstall (or the Start menu
+    entry) removes the installed copy only.
+
+  Both remove the Start menu entries, both desktop switches, the "Hey Jarvis"
+  sign-in entry and J.A.R.V.I.S.'s downloads (voice models, its Python
+  environment, its Chrome logins, logs) — and **keep your memory and personal
+  files** (memory, profile, reminders, routines, history, AI keys, Flow
+  characters) in `%USERPROFILE%\.jarvis`. **Install again and J.A.R.V.I.S.
+  remembers you.**
+
+  They never touch the setup file, and keep Node.js, Python, Chrome, ffmpeg
+  and Ollama, which other programs may use. If an install is damaged (its own
+  uninstaller deleted), `JARVIS-Uninstall.exe` still cleans it up.
 
 ## Your data
 

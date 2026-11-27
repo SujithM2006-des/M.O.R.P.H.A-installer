@@ -117,7 +117,12 @@ Wizard-Bitmap 110 110 (Join-Path $stage 'wizard-small.bmp') $false
 
 # --- compile ------------------------------------------------------------------
 & $iscc /Q "/DAppVersion=$Version" "/DStage=$stage" "/DOutDir=$Out" (Join-Path $PSScriptRoot 'jarvis.iss')
-if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed (exit $LASTEXITCODE)" }
+if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed on the setup (exit $LASTEXITCODE)" }
+# The standalone uninstaller, to share next to the setup file.
+& $iscc /Q "/DAppVersion=$Version" "/DStage=$stage" "/DOutDir=$Out" (Join-Path $PSScriptRoot 'uninstaller.iss')
+if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed on the uninstaller (exit $LASTEXITCODE)" }
 Remove-Item $stage -Recurse -Force
-$exe = Get-Item (Join-Path $Out "JARVIS-Setup-$Version.exe")
-Write-Host ("built {0} ({1:N0} MB)" -f $exe.FullName, ($exe.Length / 1MB))
+foreach ($name in "JARVIS-Setup-$Version.exe", 'JARVIS-Uninstall.exe') {
+  $exe = Get-Item (Join-Path $Out $name)
+  Write-Host ("built {0} ({1:N1} MB)" -f $exe.FullName, ($exe.Length / 1MB))
+}

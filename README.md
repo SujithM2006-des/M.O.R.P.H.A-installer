@@ -1,0 +1,96 @@
+# J.A.R.V.I.S. — Windows installer
+
+**A personal AI assistant for Windows.** Talk to it ("Hey Jarvis"), let it work
+on your PC, answer questions, set reminders, handle your files, make videos and
+more — online, and offline too.
+
+**Created by Sujith M.** Copyright © 2026 Sujith M. Based on the open-source
+JARVIS by Aditya Dewaskar. MIT License.
+
+---
+
+## Download
+
+**[JARVIS-Setup-2.0.0.exe](JARVIS-Setup-2.0.0.exe)** (5 MB) — click it, then
+**Download raw file**.
+
+The setup file is small: it downloads what it needs while it installs.
+
+## What you need
+
+- Windows 10 or 11 (64-bit)
+- An internet connection during setup
+- A microphone and speakers
+- Free disk space: about 2 GB (Standard) or about 7 GB (Full, with offline mode)
+
+## Installing
+
+1. Run **`JARVIS-Setup-2.0.0.exe`**.
+   Windows may show *"Windows protected your PC"* (the setup is not code-signed):
+   click **More info → Run anyway**.
+2. Read the requirements and accept the **licence**.
+3. Choose where to install (no administrator rights needed).
+4. Choose a setup type:
+
+   | Type | What you get |
+   |---|---|
+   | **Standard** | J.A.R.V.I.S. online, with the "Hey Jarvis" wake word |
+   | **Full** | Standard, plus **offline mode**: voice commands and answers without the internet (about 5 GB more to download) |
+   | **Minimal** | J.A.R.V.I.S. online, no wake word |
+   | **Custom** | Pick the parts yourself |
+
+5. Choose shortcuts, and whether to listen for "Hey Jarvis" from Windows sign-in.
+6. Setup installs anything missing — **Node.js, Python 3.11, Google Chrome,
+   ffmpeg**, and **Ollama** for offline mode — through Windows' own installer
+   (winget; Windows may ask for permission), then downloads J.A.R.V.I.S.'s
+   packages and speech models. A window shows the progress.
+7. Finish, and start J.A.R.V.I.S.
+
+## First start
+
+- J.A.R.V.I.S. asks your name and how it should sound.
+- To think, it needs at least one AI account. The free ones (**Gemini,
+  OpenRouter, Groq**) are set up from its Customize screen by signing in —
+  nothing to copy or paste. A Claude subscription is optional.
+- Say **"health check"** at any time: it tells you what is missing and how to
+  fix it.
+
+## Start menu
+
+After installing, the **J.A.R.V.I.S.** folder in the Start menu has: J.A.R.V.I.S.,
+Read me, License and copyright, Third-party notices, Setup log, and Uninstall.
+With the wake word installed, a **"JARVIS - ON / OFF"** switch is on the desktop.
+
+## Repair, update, uninstall
+
+- **Repair:** run the setup file again — it skips what is already done.
+- **Uninstall:** Windows Settings → Apps → J.A.R.V.I.S. → Uninstall (or the
+  Start menu entry). It asks whether to also delete your settings and data;
+  the default keeps them, for a later reinstall.
+
+## Your data
+
+Your settings, AI keys, memory, reminders and routines stay on your PC, in
+`%USERPROFILE%\.jarvis`. Nothing is sent anywhere except to the AI services you
+sign in to yourself.
+
+## Building the setup file
+
+The setup is made with [Inno Setup 6](https://jrsoftware.org/isinfo.php). Its
+sources are in [`source/`](source/); the program itself is
+[J.A.R.V.I.S. v2](https://github.com/SujithM2006-des/jarvisv2). In a copy of
+that project, with these files in its `installer\` folder:
+
+```powershell
+winget install JRSoftware.InnoSetup --scope user
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+Only the files tracked in git are packaged, so local secrets never get in.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Third-party software and models used by
+J.A.R.V.I.S. are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+Copyright © 2026 Sujith M. Based on JARVIS, copyright © 2026 Aditya Dewaskar.

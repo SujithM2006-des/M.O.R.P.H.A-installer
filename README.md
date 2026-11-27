@@ -25,8 +25,8 @@ The setup file is small: it downloads what it needs while it installs.
 - An internet connection during setup
 - A microphone and speakers
 - Free disk space: about 3 GB (Standard) or about 9 GB (Full, with offline mode)
-- About 15-30 minutes for setup (longer for Full). One step shows no progress
-  for several minutes — that is normal, leave the window open.
+- About 15-30 minutes for setup (longer for Full). One step (the Python
+  packages) stays on the same message for several minutes — that is normal.
 
 ## Installing
 
@@ -49,7 +49,8 @@ The setup file is small: it downloads what it needs while it installs.
 6. Setup installs anything missing — **Node.js, Python 3.11, Google Chrome,
    ffmpeg**, and **Ollama** for offline mode — through Windows' own installer
    (winget; Windows may ask for permission), then downloads J.A.R.V.I.S.'s
-   packages and speech models. A window shows the progress.
+   packages and speech models. The setup window shows each step — no
+   console windows open.
 7. Finish, and start J.A.R.V.I.S.
 
 ## First start

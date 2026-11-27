@@ -58,8 +58,18 @@ The setup file is small: it downloads what it needs while it installs.
 ## Start menu
 
 After installing, the **J.A.R.V.I.S.** folder in the Start menu has: J.A.R.V.I.S.,
-Read me, License and copyright, Third-party notices, Setup log, and Uninstall.
-With the wake word installed, a **"JARVIS - ON / OFF"** switch is on the desktop.
+the two switches, Read me, License and copyright, Third-party notices, Setup log,
+and Uninstall.
+
+## The two switches (on the desktop and in the Start menu)
+
+| Switch | Double-click it to… |
+|---|---|
+| **JARVIS - ON / OFF** — the kill switch (folder *JARVIS Kill Switch*) | turn J.A.R.V.I.S. and "Hey Jarvis" **off** completely (microphone released), or back **on**. It stays off across restarts until switched on again. |
+| **JARVIS Popup - ON / OFF** (folder *Popup Kill Switch*) | use the small **popup** as J.A.R.V.I.S.'s face, or go back to the **main window**. |
+
+Both are chosen during setup (ticked by default). The ON / OFF switch comes with
+the "Hey Jarvis" wake word.
 
 ## Repair, update, uninstall
 

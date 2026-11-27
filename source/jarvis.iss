@@ -82,6 +82,8 @@ Name: "offline"; Description: "Offline mode - voice commands and answers without
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
+Name: "jarvisswitch"; Description: "JARVIS ON / OFF switch (kill switch: turns J.A.R.V.I.S. and ""Hey Jarvis"" on and off)"; GroupDescription: "Desktop switches:"; Components: listener
+Name: "popupswitch"; Description: "JARVIS Popup ON / OFF switch (the small popup as his face, or the main window)"; GroupDescription: "Desktop switches:"
 Name: "autostart"; Description: "Listen for ""Hey Jarvis"" from Windows sign-in"; GroupDescription: "Startup:"; Components: listener
 
 [Files]
@@ -90,6 +92,8 @@ Source: "{#Stage}\jarvis.ico"; DestDir: "{app}\installer"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\installer\launch.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\installer\jarvis.ico"; Comment: "Start J.A.R.V.I.S."
+Name: "{group}\JARVIS ON - OFF switch"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\scripts\jarvis-switch.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\installer\jarvis.ico"; Comment: "Turn J.A.R.V.I.S. and ""Hey Jarvis"" on or off"; Components: listener
+Name: "{group}\JARVIS Popup ON - OFF switch"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\scripts\popup-switch.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\installer\jarvis.ico"; Comment: "The small popup as J.A.R.V.I.S.'s face, or the main window"
 Name: "{group}\Read me"; Filename: "{app}\README.md"
 Name: "{group}\License and copyright"; Filename: "{app}\LICENSE"
 Name: "{group}\Third-party notices"; Filename: "{app}\installer\THIRD-PARTY-NOTICES.txt"
@@ -126,6 +130,8 @@ begin
   if WizardIsComponentSelected('listener') then Result := Result + ' -Listener';
   if WizardIsComponentSelected('offline') then Result := Result + ' -Offline';
   if WizardIsTaskSelected('autostart') then Result := Result + ' -Autostart';
+  if WizardIsTaskSelected('jarvisswitch') then Result := Result + ' -JarvisSwitch';
+  if WizardIsTaskSelected('popupswitch') then Result := Result + ' -PopupSwitch';
   if WizardSilent then Result := Result + ' -NoPause';
 end;
 

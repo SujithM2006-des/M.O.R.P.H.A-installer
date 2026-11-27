@@ -10,6 +10,8 @@ param(
   [switch]$Listener,
   [switch]$Offline,
   [switch]$Autostart,
+  [switch]$JarvisSwitch,
+  [switch]$PopupSwitch,
   [switch]$NoPause
 )
 
@@ -167,20 +169,34 @@ if ($Offline) {
   } else { Problem 'Ollama is not installed (offline answers). Get it from https://ollama.com, then run the setup file again.' }
 }
 
-# 8. The "Hey Jarvis" switch on the desktop, and listening from sign-in.
-if ($Listener -or $Offline) {
-  Step '"Hey Jarvis" switch'
+# 8. The desktop switches: "JARVIS - ON / OFF" (the kill switch: J.A.R.V.I.S.
+#    and the "Hey Jarvis" listener on or off, remembered across restarts) and
+#    "JARVIS Popup - ON / OFF" (the small popup as his face, or the main
+#    window). The kill switch also keeps the sign-in entry, so listening from
+#    sign-in needs it too.
+if ($JarvisSwitch -or $Autostart) {
+  Step 'JARVIS ON / OFF switch (kill switch)'
   $switch = Join-Path $App 'scripts\jarvis-switch.ps1'
   $flag = Join-Path $data 'disabled'
-  # Not chosen: the switch starts OFF (it can be turned on from the desktop).
+  # Listening from sign-in not chosen: the switch starts OFF (one double-click turns it on).
   if (-not $Autostart -and -not (Test-Path $flag)) { Set-Content -Path $flag -Value 'off until switched on (setup)' -Encoding utf8 }
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $switch -Install | Out-Null
-  Ok 'the "JARVIS - ON / OFF" switch is in the "JARVIS Kill Switch" folder on the desktop'
+  # Checked, not assumed: the shortcut must really be on the desktop.
+  if (Get-ChildItem (Join-Path ([Environment]::GetFolderPath('Desktop')) 'JARVIS Kill Switch') -Filter 'JARVIS - O*.lnk' -ErrorAction SilentlyContinue) {
+    Ok 'the "JARVIS - ON / OFF" switch is in the "JARVIS Kill Switch" folder on the desktop (and in the Start menu)'
+  } else { Problem 'The "JARVIS - ON / OFF" switch could not be put on the desktop; it is still in the Start menu.' }
   if ($Autostart) {
     Remove-Item $flag -Force -ErrorAction SilentlyContinue
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $switch -Boot | Out-Null
     Ok 'listening for "Hey Jarvis" now, and from every sign-in'
   }
+}
+if ($PopupSwitch) {
+  Step 'JARVIS Popup ON / OFF switch'
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $App 'scripts\popup-switch.ps1') -Install | Out-Null
+  if (Get-ChildItem (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Popup Kill Switch') -Filter 'JARVIS Popup - O*.lnk' -ErrorAction SilentlyContinue) {
+    Ok 'the "JARVIS Popup - ON / OFF" switch is in the "Popup Kill Switch" folder on the desktop (and in the Start menu)'
+  } else { Problem 'The "JARVIS Popup - ON / OFF" switch could not be put on the desktop; it is still in the Start menu.' }
 }
 
 Write-Host ''

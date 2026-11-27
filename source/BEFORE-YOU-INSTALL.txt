@@ -22,6 +22,15 @@ Then it downloads J.A.R.V.I.S.'s packages and, depending on what you choose,
 the speech models. A window shows the progress; it can take from a few
 minutes (Standard) to much longer (Full, about 5 GB).
 
+Desktop switches (you can choose them during setup)
+---------------------------------------------------
+  - JARVIS - ON / OFF        the kill switch: double-click to turn J.A.R.V.I.S.
+                             and "Hey Jarvis" off (or back on). Stays off
+                             across restarts until switched on again.
+  - JARVIS Popup - ON / OFF  the small popup as J.A.R.V.I.S.'s face, or the
+                             main window.
+Both are also in the Start menu.
+
 After setup
 -----------
   - J.A.R.V.I.S. opens and asks your name and how you want it to sound.

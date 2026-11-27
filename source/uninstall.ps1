@@ -22,14 +22,24 @@ Get-CimInstance Win32_Process |
   } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 
-# The brain ("npm start -- --writes") and the J.A.R.V.I.S. window, as the
-# ON / OFF switch stops them.
-Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" |
-  Where-Object { $_.CommandLine -match 'npm start -- --writes' } |
-  ForEach-Object { & taskkill.exe /T /F /PID $_.ProcessId | Out-Null }
-Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" |
-  Where-Object { $_.CommandLine -like '*face-profile*' -and $_.CommandLine -notlike '*--type=*' } |
-  ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+# The brain and the J.A.R.V.I.S. window — only if the J.A.R.V.I.S. running is
+# THIS install (its /health says which folder it runs from). Another copy on
+# the same PC (a developer's, say) is left alone.
+$running = $null
+try { $running = (Invoke-RestMethod -Uri 'http://127.0.0.1:8787/health' -TimeoutSec 3).app } catch {}
+if ($running -and ($running.TrimEnd('\') -ieq $app)) {
+  # The brain: the bridge's port owner and the launcher above it.
+  $owner = (Get-NetTCPConnection -LocalPort 8787 -State Listen | Select-Object -First 1).OwningProcess
+  $node = Get-CimInstance Win32_Process -Filter "ProcessId=$owner"
+  if ($node) {
+    $parent = Get-CimInstance Win32_Process -Filter "ProcessId=$($node.ParentProcessId)"
+    $top = if ($parent -and $parent.CommandLine -match 'start\.mjs') { $parent.ProcessId } else { $owner }
+    & taskkill.exe /T /F /PID $top | Out-Null
+  }
+  Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" |
+    Where-Object { $_.CommandLine -like '*face-profile*' -and $_.CommandLine -notlike '*--type=*' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+}
 
 # The Ollama server J.A.R.V.I.S. started for the offline model, if any.
 $pidFile = Join-Path $data 'ollama.pid'
@@ -47,8 +57,11 @@ function Points-Here([string]$lnk) {
 }
 $startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'JARVIS wake listener.lnk'
 if ((Test-Path $startup) -and (Points-Here $startup)) { Remove-Item $startup -Force }
-$switchDir = Join-Path ([Environment]::GetFolderPath('Desktop')) 'JARVIS Kill Switch'
-if (Test-Path $switchDir) {
-  Get-ChildItem $switchDir -Filter '*.lnk' | Where-Object { Points-Here $_.FullName } | Remove-Item -Force
-  if (-not (Get-ChildItem $switchDir -Force)) { Remove-Item $switchDir -Force }
+# Both desktop switches: "JARVIS Kill Switch" and "Popup Kill Switch".
+foreach ($name in 'JARVIS Kill Switch', 'Popup Kill Switch') {
+  $switchDir = Join-Path ([Environment]::GetFolderPath('Desktop')) $name
+  if (Test-Path $switchDir) {
+    Get-ChildItem $switchDir -Filter '*.lnk' | Where-Object { Points-Here $_.FullName } | Remove-Item -Force
+    if (-not (Get-ChildItem $switchDir -Force)) { Remove-Item $switchDir -Force }
+  }
 }

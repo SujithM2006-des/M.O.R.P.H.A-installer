@@ -1,6 +1,6 @@
-# J.A.R.V.I.S. — Windows installer
+# M.O.R.P.H.A. — Windows installer
 
-**A personal AI assistant for Windows.** Talk to it ("Hey Jarvis"), let it work
+**A personal AI assistant for Windows.** Talk to it ("Hey Morpha"), let it work
 on your PC, answer questions, set reminders, handle your files, make videos and
 more — online, and offline too.
 
@@ -11,10 +11,10 @@ JARVIS by Aditya Dewaskar. MIT License.
 
 ## Download
 
-**[JARVIS-Setup-2.0.0.exe](JARVIS-Setup-2.0.0.exe)** (5 MB) — click it, then
+**[MORPHA-Setup-2.0.0.exe](MORPHA-Setup-2.0.0.exe)** (6 MB) — click it, then
 **Download raw file**.
 
-To remove it later: **[JARVIS-Uninstall.exe](JARVIS-Uninstall.exe)** (2 MB) —
+To remove it later: **[MORPHA-Uninstall.exe](MORPHA-Uninstall.exe)** (2 MB) —
 see [Uninstalling](#repair-update-uninstall).
 
 The setup file is small: it downloads what it needs while it installs.
@@ -30,32 +30,32 @@ The setup file is small: it downloads what it needs while it installs.
 
 ## Installing
 
-1. Run **`JARVIS-Setup-2.0.0.exe`**.
+1. Run **`MORPHA-Setup-2.0.0.exe`**.
    Windows may show *"Windows protected your PC"* (the setup is not code-signed):
    click **More info → Run anyway**.
 2. Read the requirements and accept the **licence**.
-3. Choose where to install (no administrator rights needed; J.A.R.V.I.S. is
+3. Choose where to install (no administrator rights needed; M.O.R.P.H.A. is
    installed for your Windows account).
 4. Choose a setup type:
 
    | Type | What you get |
    |---|---|
-   | **Standard** | J.A.R.V.I.S. online, with the "Hey Jarvis" wake word |
+   | **Standard** | M.O.R.P.H.A. online, with the "Hey Morpha" wake word |
    | **Full** | Standard, plus **offline mode**: voice commands and answers without the internet (about 5 GB more to download) |
-   | **Minimal** | J.A.R.V.I.S. online, no wake word |
+   | **Minimal** | M.O.R.P.H.A. online, no wake word |
    | **Custom** | Pick the parts yourself |
 
-5. Choose shortcuts, and whether to listen for "Hey Jarvis" from Windows sign-in.
+5. Choose shortcuts, and whether to listen for "Hey Morpha" from Windows sign-in.
 6. Setup installs anything missing — **Node.js, Python 3.11, Google Chrome,
    ffmpeg**, and **Ollama** for offline mode — through Windows' own installer
-   (winget; Windows may ask for permission), then downloads J.A.R.V.I.S.'s
+   (winget; Windows may ask for permission), then downloads M.O.R.P.H.A.'s
    packages and speech models. The setup window shows each step — no
    console windows open.
-7. Finish, and start J.A.R.V.I.S.
+7. Finish, and start M.O.R.P.H.A.
 
 ## First start
 
-- J.A.R.V.I.S. asks your name and how it should sound.
+- M.O.R.P.H.A. asks your name and how it should sound.
 - To think, it needs at least one AI account. The free ones (**Gemini,
   OpenRouter, Groq**) are set up from its Customize screen by signing in —
   nothing to copy or paste. A Claude subscription is optional.
@@ -64,7 +64,7 @@ The setup file is small: it downloads what it needs while it installs.
 
 ## Start menu
 
-After installing, the **J.A.R.V.I.S.** folder in the Start menu has: J.A.R.V.I.S.,
+After installing, the **M.O.R.P.H.A.** folder in the Start menu has: M.O.R.P.H.A.,
 the two switches, Read me, License and copyright, Third-party notices, Setup log,
 and Uninstall.
 
@@ -72,34 +72,34 @@ and Uninstall.
 
 | Switch | Double-click it to… |
 |---|---|
-| **JARVIS - ON / OFF** — the kill switch (folder *JARVIS Kill Switch*) | turn J.A.R.V.I.S. and "Hey Jarvis" **off** completely (microphone released), or back **on**. It stays off across restarts until switched on again. |
-| **JARVIS Popup - ON / OFF** (folder *Popup Kill Switch*) | use the small **popup** as J.A.R.V.I.S.'s face, or go back to the **main window**. |
+| **MORPHA - ON / OFF** — the kill switch (folder *MORPHA Kill Switch*) | turn M.O.R.P.H.A. and "Hey Morpha" **off** completely (microphone released), or back **on**. It stays off across restarts until switched on again. |
+| **MORPHA Popup - ON / OFF** (folder *Popup Kill Switch*) | use the small **popup** as M.O.R.P.H.A.'s face, or go back to the **main window**. |
 
 Both are chosen during setup (ticked by default). The ON / OFF switch comes with
-the "Hey Jarvis" wake word.
+the "Hey Morpha" wake word.
 
 ## Repair, update, uninstall
 
 - **Repair:** run the setup file again — it skips what is already done.
 - **Uninstall:**
-  - **`JARVIS-Uninstall.exe`** (the separate uninstaller, from this page)
-    removes J.A.R.V.I.S. **completely**: the installed copy *and* any other
-    J.A.R.V.I.S. folder on the PC (for example a project folder), so
-    J.A.R.V.I.S. and its popup can no longer be opened. It first **shows
+  - **`MORPHA-Uninstall.exe`** (the separate uninstaller, from this page)
+    removes M.O.R.P.H.A. **completely**: the installed copy *and* any other
+    M.O.R.P.H.A. folder on the PC (for example a project folder), so
+    M.O.R.P.H.A. and its popup can no longer be opened. It first **shows
     exactly what it found** and asks before deleting anything.
-  - Windows Settings → Apps → J.A.R.V.I.S. → Uninstall (or the Start menu
+  - Windows Settings → Apps → M.O.R.P.H.A. → Uninstall (or the Start menu
     entry) removes the installed copy only.
 
-  Both remove the Start menu entries, both desktop switches, the "Hey Jarvis"
-  sign-in entry and J.A.R.V.I.S.'s downloads (voice models, its Python
+  Both remove the Start menu entries, both desktop switches, the "Hey Morpha"
+  sign-in entry and M.O.R.P.H.A.'s downloads (voice models, its Python
   environment, its Chrome logins, logs) — and **keep your memory and personal
   files** (memory, profile, reminders, routines, history, AI keys, Flow
-  characters) in `%USERPROFILE%\.jarvis`. **Install again and J.A.R.V.I.S.
+  characters) in `%USERPROFILE%\.jarvis`. **Install again and M.O.R.P.H.A.
   remembers you.**
 
   They never touch the setup file, and keep Node.js, Python, Chrome, ffmpeg
   and Ollama, which other programs may use. If an install is damaged (its own
-  uninstaller deleted), `JARVIS-Uninstall.exe` still cleans it up.
+  uninstaller deleted), `MORPHA-Uninstall.exe` still cleans it up.
 
 ## Your data
 
@@ -111,7 +111,7 @@ sign in to yourself.
 
 The setup is made with [Inno Setup 6](https://jrsoftware.org/isinfo.php). Its
 sources are in [`source/`](source/); the program itself is
-[J.A.R.V.I.S. v2](https://github.com/SujithM2006-des/jarvisv2). In a copy of
+[M.O.R.P.H.A.](https://github.com/SujithM2006-des/M.O.R.P.H.A-ai). In a copy of
 that project, with these files in its `installer\` folder:
 
 ```powershell
@@ -124,6 +124,6 @@ Only the files tracked in git are packaged, so local secrets never get in.
 ## Licence
 
 MIT — see [LICENSE](LICENSE). Third-party software and models used by
-J.A.R.V.I.S. are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+M.O.R.P.H.A. are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 Copyright © 2026 Sujith M. Based on JARVIS, copyright © 2026 Aditya Dewaskar.

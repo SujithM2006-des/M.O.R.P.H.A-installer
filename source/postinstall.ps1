@@ -83,20 +83,26 @@ if (Get-Command npm.cmd -ErrorAction SilentlyContinue) {
 Step 'Python (voice, documents, free AI accounts)'
 $venv = Join-Path $data 'wake-venv'
 $vpy = Join-Path $venv 'Scripts\python.exe'
-function Find-Python311 {
-  foreach ($p in "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe", "$env:ProgramFiles\Python311\python.exe") {
-    if (Test-Path $p) { return $p }
-  }
-  if (Get-Command py -ErrorAction SilentlyContinue) {
-    $p = & py -3.11 -c "import sys; print(sys.executable)" 2>$null
-    if ($LASTEXITCODE -eq 0 -and $p) { return "$p".Trim() }
+# Python 3.11 is what J.A.R.V.I.S. is built and tested on; 3.12 and 3.10 also
+# work for its packages, so one of those already on the PC is used if 3.11
+# cannot be installed.
+function Find-Python([string[]]$versions) {
+  foreach ($v in $versions) {
+    $d = $v.Replace('.', '')
+    foreach ($p in "$env:LOCALAPPDATA\Programs\Python\Python$d\python.exe", "$env:ProgramFiles\Python$d\python.exe") {
+      if (Test-Path $p) { return $p }
+    }
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+      $p = & py "-$v" -c "import sys; print(sys.executable)" 2>$null
+      if ($LASTEXITCODE -eq 0 -and $p) { return "$p".Trim() }
+    }
   }
   return $null
 }
 if (-not (Test-Path $vpy)) {
-  $py = Find-Python311
-  if (-not $py) { Winget-Install 'Python.Python.3.11' 'Python 3.11' @('--scope', 'user'); $py = Find-Python311 }
-  if ($py) { Info "creating J.A.R.V.I.S.'s Python environment..."; & $py -m venv $venv | Out-Host }
+  $py = Find-Python @('3.11')
+  if (-not $py) { Winget-Install 'Python.Python.3.11' 'Python 3.11' @('--scope', 'user'); $py = Find-Python @('3.11', '3.12', '3.10') }
+  if ($py) { Info "creating J.A.R.V.I.S.'s Python environment ($py)..."; & $py -m venv $venv | Out-Host }
 }
 if (Test-Path $vpy) {
   $pkgs = @('numpy', 'edge-tts', 'litellm[proxy]', 'python-docx', 'python-pptx', 'openpyxl', 'matplotlib', 'pandas',
@@ -104,11 +110,12 @@ if (Test-Path $vpy) {
   if ($Listener -or $Offline) { $pkgs += @('openwakeword', 'sounddevice', 'vosk') }
   if ($Offline) { $pkgs += 'faster-whisper' }
   Info ('installing: ' + ($pkgs -join ', '))
+  Info 'This step shows no progress and takes 5-15 minutes - please leave this window open.'
   & $vpy -m pip install --upgrade pip --quiet 2>&1 | Out-Null
   & $vpy -m pip install --quiet @pkgs 2>&1 | Out-Host
   if ($LASTEXITCODE -eq 0) { Ok 'Python packages installed' }
   else { Problem 'Some Python packages did not install (see install-log.txt). Run the setup file again to retry.' }
-} else { Problem 'Python 3.11 is not installed. Get it from https://www.python.org, then run the setup file again.' }
+} else { Problem 'Python 3.11 is not installed. Get it from https://www.python.org (version 3.11), then run the setup file again.' }
 
 function Get-Zip([string]$url, [string]$into, [string]$name) {
   $zip = Join-Path $env:TEMP ('jarvis-' + [IO.Path]::GetFileName($url))
@@ -142,7 +149,10 @@ if ($Offline) {
   if (Test-Path (Join-Path $w 'model.bin')) { Ok 'Whisper already there' }
   elseif (Test-Path $vpy) {
     Info 'downloading Whisper small.en (about 460 MB)...'
-    & $vpy -c "from faster_whisper import download_model as d; d('small.en', output_dir=r'$w')" 2>&1 | Out-Host
+    # The folder goes in through the environment, not the code: a name like
+    # O'Brien in the path would break a quoted string.
+    $env:JARVIS_WHISPER_DIR = $w
+    & $vpy -c "import os; from faster_whisper import download_model as d; d('small.en', output_dir=os.environ['JARVIS_WHISPER_DIR'])" 2>&1 | Out-Host
     if (Test-Path (Join-Path $w 'model.bin')) { Ok 'Whisper downloaded' }
     else { Problem 'Whisper could not be downloaded; offline commands will use the Vosk model instead.' }
   }

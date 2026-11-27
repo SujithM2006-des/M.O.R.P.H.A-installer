@@ -21,7 +21,9 @@ The setup file is small: it downloads what it needs while it installs.
 - Windows 10 or 11 (64-bit)
 - An internet connection during setup
 - A microphone and speakers
-- Free disk space: about 2 GB (Standard) or about 7 GB (Full, with offline mode)
+- Free disk space: about 3 GB (Standard) or about 9 GB (Full, with offline mode)
+- About 15-30 minutes for setup (longer for Full). One step shows no progress
+  for several minutes — that is normal, leave the window open.
 
 ## Installing
 
@@ -29,7 +31,8 @@ The setup file is small: it downloads what it needs while it installs.
    Windows may show *"Windows protected your PC"* (the setup is not code-signed):
    click **More info → Run anyway**.
 2. Read the requirements and accept the **licence**.
-3. Choose where to install (no administrator rights needed).
+3. Choose where to install (no administrator rights needed; J.A.R.V.I.S. is
+   installed for your Windows account).
 4. Choose a setup type:
 
    | Type | What you get |

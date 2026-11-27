@@ -43,8 +43,10 @@ VersionInfoProductVersion={#AppVersion}
 DefaultDirName={autopf}\JARVIS
 DefaultGroupName={#AppName}
 AllowNoIcons=yes
+; Per user only: J.A.R.V.I.S. writes into its own folder as it runs (its
+; look files, the voice runtime it copies out of node_modules), which an
+; all-users install in Program Files would not allow for a normal user.
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
 LicenseFile={#Stage}\app\LICENSE
 InfoBeforeFile={#Stage}\app\installer\BEFORE-YOU-INSTALL.txt
 OutputDir={#OutDir}
@@ -71,7 +73,7 @@ WelcomeLabel2=This will install [name/ver] on your computer.%n%n[name] is a pers
 
 [Types]
 Name: "standard"; Description: "Standard - online, with the ""Hey Jarvis"" wake word"
-Name: "full"; Description: "Full - also works offline (about 5 GB more to download)"
+Name: "full"; Description: "Full - also works offline (about 5 GB more to download, 9 GB on disk in all)"
 Name: "minimal"; Description: "Minimal - online, no wake word"
 Name: "custom"; Description: "Custom"; Flags: iscustom
 
@@ -94,8 +96,10 @@ Source: "{#Stage}\jarvis.ico"; DestDir: "{app}\installer"; Flags: ignoreversion
 Name: "{group}\{#AppName}"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\installer\launch.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\installer\jarvis.ico"; Comment: "Start J.A.R.V.I.S."
 Name: "{group}\JARVIS ON - OFF switch"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\scripts\jarvis-switch.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\installer\jarvis.ico"; Comment: "Turn J.A.R.V.I.S. and ""Hey Jarvis"" on or off"; Components: listener
 Name: "{group}\JARVIS Popup ON - OFF switch"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\scripts\popup-switch.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\installer\jarvis.ico"; Comment: "The small popup as J.A.R.V.I.S.'s face, or the main window"
-Name: "{group}\Read me"; Filename: "{app}\README.md"
-Name: "{group}\License and copyright"; Filename: "{app}\LICENSE"
+; In Notepad: LICENSE has no extension and .md has no program on most PCs,
+; so opening them directly asked "How do you want to open this file?".
+Name: "{group}\Read me"; Filename: "{win}\notepad.exe"; Parameters: """{app}\README.md"""
+Name: "{group}\License and copyright"; Filename: "{win}\notepad.exe"; Parameters: """{app}\LICENSE"""
 Name: "{group}\Third-party notices"; Filename: "{app}\installer\THIRD-PARTY-NOTICES.txt"
 Name: "{group}\Setup log"; Filename: "{app}\install-log.txt"
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"

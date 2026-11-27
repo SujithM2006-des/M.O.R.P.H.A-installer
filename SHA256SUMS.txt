@@ -1,0 +1,2 @@
+cef5448239ef770e3f80203faccca2afef582c39e4122c9c1286315c7da32306  MORPHA-Setup-2.0.0.exe
+1c7caf1adaebfb29f74d214a1cde6e71129e71a26dcbf6e0fef6aec6ea70c550  MORPHA-Uninstall.exe

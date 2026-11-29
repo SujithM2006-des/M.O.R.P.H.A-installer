@@ -2,7 +2,7 @@
 ;
 ; Built by installer\build.ps1, which stages the git-tracked files (never
 ; secrets or personal files) and passes:
-;   /DAppVersion=2.0.0  /DStage=<staging folder>  /DOutDir=<where the .exe goes>
+;   /DAppVersion=2.1.0  /DStage=<staging folder>  /DOutDir=<where the .exe goes>
 ;
 ; The setup installs per user (no admin needed), shows the licence and
 ; copyright, lets the user pick the wake word and the offline mode, then runs
@@ -11,7 +11,7 @@
 ; models, prerequisites).
 
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 #ifndef Stage
   #define Stage "..\build-stage"
@@ -79,14 +79,14 @@ WelcomeLabel2=This will install [name/ver] on your computer.%n%n[name] is a pers
 
 [Types]
 Name: "standard"; Description: "Standard - online, with the ""Hey Morpha"" wake word"
-Name: "full"; Description: "Full - also works offline (about 5 GB more to download, 9 GB on disk in all)"
+Name: "full"; Description: "Full - also understands voice commands offline (about 0.5 GB more to download)"
 Name: "minimal"; Description: "Minimal - online, no wake word"
 Name: "custom"; Description: "Custom"; Flags: iscustom
 
 [Components]
 Name: "core"; Description: "M.O.R.P.H.A. (required)"; Types: standard full minimal custom; Flags: fixed
 Name: "listener"; Description: """Hey Morpha"" wake word (about 350 MB to download)"; Types: standard full
-Name: "offline"; Description: "Offline mode - voice commands and answers without the internet (about 5 GB to download)"; Types: full
+Name: "offline"; Description: "Offline voice commands - speech recognition without the internet (about 0.5 GB to download)"; Types: full
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
@@ -120,6 +120,12 @@ Filename: "{sys}\wscript.exe"; Parameters: """{app}\installer\launch.vbs"""; Des
 ; Shortcuts from before the rename (J.A.R.V.I.S. -> M.O.R.P.H.A.).
 Type: filesandordirs; Name: "{userprograms}\J.A.R.V.I.S."
 Type: files; Name: "{autodesktop}\J.A.R.V.I.S..lnk"
+; Files from before 2.1.0 that are no longer part of M.O.R.P.H.A.: a file copy
+; alone would leave them behind in an updated install.
+Type: files; Name: "{app}\bridge\litellm.mjs"
+Type: files; Name: "{app}\bridge\policy.mjs"
+Type: files; Name: "{app}\src\lib\anthropic.ts"
+Type: files; Name: "{app}\scripts\try-ollama.mjs"
 
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\uninstall.ps1"" -App ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "StopJarvis"
@@ -228,7 +234,7 @@ begin
   Problems := '';
   Voice := WizardIsComponentSelected('listener') or WizardIsComponentSelected('offline');
   Off := WizardIsComponentSelected('offline');
-  Total := 6;
+  Total := 7;
   if Voice then Total := Total + 1;
   if Off then Total := Total + 1;
   N := 1;
@@ -239,7 +245,8 @@ begin
   RunStep('Packages', 'Installing M.O.R.P.H.A. packages...', N, Total, True); N := N + 1;
   RunStep('Python', 'Setting up Python and its packages - this takes 5-15 minutes, please wait...', N, Total, True); N := N + 1;
   if Voice then begin RunStep('WakeModel', 'Downloading the "Hey Morpha" speech model...', N, Total, True); N := N + 1; end;
-  if Off then begin RunStep('Offline', 'Downloading offline mode (Whisper and the offline AI model, about 3 GB)...', N, Total, True); N := N + 1; end;
+  if Off then begin RunStep('Offline', 'Downloading offline speech (Whisper)...', N, Total, True); N := N + 1; end;
+  RunStep('Brain', 'Downloading the AI model M.O.R.P.H.A. thinks with (about 2.5 GB)...', N, Total, True); N := N + 1;
   RunStep('Switches', 'Creating the desktop switches...', N, Total, False);
   KillTimer(0, Keep);
   WizardForm.StatusLabel.Caption := 'Done.';

@@ -26,7 +26,7 @@ one published here (not changed by anyone on the way), compare its SHA-256:
 
 | File | SHA-256 |
 |---|---|
-| `MORPHA-Setup-2.1.0.exe` | `e97c53c874b10e41beb3cda60c7a18fdfbc32fa4b71d39cce42397faf8ae9d87` |
+| `MORPHA-Setup-2.1.0.exe` | `270ca19c418dbc20505f91f2ef4b16d3c122108ec0538005e2a9a9de0bd8c681` |
 | `MORPHA-Uninstall.exe` | `09431ed351c1936b0e5e7bc48588710947db093a43f90b17a7bdfca04b6289c3` |
 
 (Also in [SHA256SUMS.txt](SHA256SUMS.txt).) In PowerShell, in the folder you
@@ -47,7 +47,10 @@ its known SHA-256 the same way, and refuses any file that does not match.
 - Windows 10 or 11 (64-bit)
 - An internet connection during setup
 - A microphone and speakers
-- Free disk space: about 6 GB (the AI model is 2.5 GB of it)
+- Free disk space: about 4-7 GB. The AI model is picked for your PC: about
+  3.3 GB with an NVIDIA graphics card of 4 GB or more (qwen3.5 4B), about
+  0.5 GB without one (qwen3 0.6B, fast on the processor alone). No graphics
+  card is needed.
 - About 15-30 minutes for setup (longer for Full). One step (the Python
   packages) stays on the same message for several minutes — that is normal.
 

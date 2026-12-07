@@ -26,7 +26,7 @@ one published here (not changed by anyone on the way), compare its SHA-256:
 
 | File | SHA-256 |
 |---|---|
-| `MORPHA-Setup-2.1.0.exe` | `67c2285020410a4abffe7ffc1e8c788cca00716b11230736c020a3cb82c2b80a` |
+| `MORPHA-Setup-2.1.0.exe` | `a95e26b11e2c654b40b09334e080d80e7120462f2f637a66028ecace436a4be9` |
 | `MORPHA-Uninstall.exe` | `09431ed351c1936b0e5e7bc48588710947db093a43f90b17a7bdfca04b6289c3` |
 
 (Also in [SHA256SUMS.txt](SHA256SUMS.txt).) In PowerShell, in the folder you

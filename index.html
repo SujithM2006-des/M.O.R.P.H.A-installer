@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>M.O.R.P.H.A. — a personal AI assistant for Windows</title>
+<meta name="description" content="M.O.R.P.H.A. — a personal AI assistant for Windows by Sujith M. Talk to it, let it work on your PC, answer questions, handle files, make videos. Online and offline. Free to install." />
+<meta name="author" content="Sujith M" />
+<meta property="og:title" content="M.O.R.P.H.A. — a personal AI assistant for Windows" />
+<meta property="og:description" content="Created by Sujith M. Free to install. Online and offline." />
+<meta property="og:type" content="website" />
+<style>
+  :root{
+    --bg:#040e1c; --bg2:#03091c; --panel:#0a1f45; --line:#153a6b;
+    --cyan:#3fb6ff; --cyan2:#19d8d2; --ink:#e9f3ff; --dim:#9cc4ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1100px 600px at 50% -10%, rgba(63,182,255,.14), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    line-height:1.6; min-height:100vh;
+  }
+  a{color:var(--cyan)}
+  .wrap{max-width:860px; margin:0 auto; padding:0 20px}
+  header{text-align:center; padding:72px 20px 36px}
+  .logo{
+    width:84px;height:84px;margin:0 auto 20px;border-radius:50%;
+    border:2px solid rgba(63,182,255,.5);
+    background:radial-gradient(circle at 50% 42%, rgba(63,182,255,.55), rgba(4,14,28,.1) 62%);
+    box-shadow:0 0 44px rgba(63,182,255,.35), inset 0 0 26px rgba(63,182,255,.3);
+  }
+  h1{font-size:clamp(30px,6vw,52px); letter-spacing:.18em; margin:.2em 0 .1em}
+  .tag{color:var(--dim); font-size:clamp(15px,2.4vw,19px); margin:0}
+  .by{margin-top:14px; color:var(--dim); font-size:14px}
+  .by b{color:var(--cyan)}
+  .cta{text-align:center; margin:30px 0 8px}
+  .btn{
+    display:inline-block; text-decoration:none; font-weight:700; font-size:18px;
+    color:#02132b; background:linear-gradient(180deg,var(--cyan2),var(--cyan));
+    padding:16px 34px; border-radius:14px; box-shadow:0 10px 30px rgba(63,182,255,.35);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 14px 38px rgba(63,182,255,.5)}
+  .sub{color:var(--dim); font-size:13px; margin-top:12px}
+  section{
+    background:linear-gradient(160deg,rgba(10,31,69,.92),rgba(3,9,28,.92));
+    border:1px solid var(--line); border-radius:16px; padding:22px 24px; margin:18px 0;
+  }
+  h2{color:var(--cyan); font-size:19px; margin:0 0 12px; letter-spacing:.03em}
+  ul{margin:8px 0; padding-left:20px}
+  li{margin:5px 0}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px}
+  .card{background:rgba(63,182,255,.06); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+  .card b{color:var(--ink)}
+  code,.hash{font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:12.5px; word-break:break-all}
+  .hash{display:block; background:#02132b; border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:var(--cyan2); margin-top:8px}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  td,th{border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top}
+  .warn{color:#ffd48a}
+  footer{text-align:center; color:var(--dim); font-size:13px; padding:30px 20px 60px}
+  footer b{color:var(--cyan)}
+  .note{color:var(--dim); font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true"></div>
+    <h1>M.O.R.P.H.A.</h1>
+    <p class="tag">A personal AI assistant for Windows. Talk to it, and it works on your PC — online and offline.</p>
+    <p class="by">Created by <b>Sujith M</b></p>
+
+    <div class="cta">
+      <a class="btn" href="MORPHA-Setup-2.1.0.exe" download>⬇ Download for Windows</a>
+      <div class="sub">MORPHA-Setup-2.1.0.exe · about 6 MB · Windows 10 / 11 (64-bit) · free</div>
+    </div>
+  </header>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><b>Talk to it</b><br>Say “Hey Morpha”, or type. It answers on screen or out loud.</div>
+      <div class="card"><b>Works your PC</b><br>Opens apps and files, organises folders, controls the browser and WhatsApp.</div>
+      <div class="card"><b>Answers &amp; creates</b><br>Questions, reminders, documents, images and videos.</div>
+      <div class="card"><b>Online &amp; offline</b><br>Thinks with a free AI model on your PC — no account, no subscription, no daily limit.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What you need</h2>
+    <ul>
+      <li>Windows 10 or 11 (64-bit)</li>
+      <li>An internet connection during setup, and a microphone and speakers</li>
+      <li>About 4–7 GB free disk space (the AI model is chosen for your PC; no graphics card required)</li>
+      <li>About 15–30 minutes to install — setup fetches Node.js, Python, Chrome, ffmpeg and the AI model for you</li>
+    </ul>
+    <p class="note">The setup file is small; it downloads what it needs while it installs.</p>
+  </section>
+
+  <section>
+    <h2>Check your download</h2>
+    <p>Get the setup only from this page. To be sure the file you have is exactly the one published here, compare its SHA-256:</p>
+    <table>
+      <tr><th>File</th><th>SHA-256</th></tr>
+      <tr><td><code>MORPHA-Setup-2.1.0.exe</code></td><td class="hash">a95e26b11e2c654b40b09334e080d80e7120462f2f637a66028ecace436a4be9</td></tr>
+    </table>
+    <p style="margin-top:14px">In PowerShell, in the folder you downloaded it to:</p>
+    <span class="hash">Get-FileHash .\MORPHA-Setup-2.1.0.exe</span>
+    <p class="note" style="margin-top:12px">The hash it prints must match (capitals or small letters, either is fine). If it does not, delete the file and do not run it.</p>
+    <p class="warn" style="font-size:13px">Windows may show “Windows protected your PC” because the setup is not code-signed. Check the hash above first, then click <b>More info → Run anyway</b>.</p>
+  </section>
+
+  <section>
+    <h2>Your data stays yours</h2>
+    <p>Your settings, AI keys, memory, reminders and routines stay on your PC. Nothing is sent anywhere except to the AI services you sign in to yourself.</p>
+  </section>
+
+  <footer>
+    <p><b>M.O.R.P.H.A.</b> — created by <b>Sujith M</b>. © 2026 Sujith M. All rights reserved.</p>
+    <p class="note">Free to install and use. Built on the open-source JARVIS project by Aditya Dewaskar (MIT). Not affiliated with any company whose AI models it can connect to.</p>
+  </footer>
+
+</div>
+</body>
+</html>

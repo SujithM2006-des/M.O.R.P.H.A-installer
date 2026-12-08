@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MORPHA — Admin</title>
+<style>
+  :root { --bg:#0a0e14; --panel:#111823; --line:#1d2a3a; --text:#e6edf3; --dim:#8aa0b6; --cyan:#3fb6ff; --green:#39d98a; --warn:#ffb454; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h1 .dot { color:var(--cyan); }
+  .sub { color:var(--dim); font-size:13px; }
+  .btn { display:inline-block; background:var(--cyan); color:#001; border:0; border-radius:10px; padding:11px 18px; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn:hover { filter:brightness(1.08); }
+  .link { color:var(--cyan); background:none; border:0; cursor:pointer; font-size:13px; padding:0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .center { text-align:center; padding:60px 20px; }
+  .stats { display:flex; flex-wrap:wrap; gap:14px; margin:18px 0; }
+  .stat { flex:1 1 150px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .stat .n { font-size:30px; font-weight:700; color:var(--cyan); }
+  .stat .n.green { color:var(--green); }
+  .stat .k { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin-top:4px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--dim); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  td.email { font-weight:600; white-space:normal; }
+  tr:hover td { background:#0e1622; }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .muted { color:var(--dim); }
+  .warnbox { background:#26211a; border:1px solid #3a2f1d; color:var(--warn); border-radius:12px; padding:12px 14px; font-size:13px; margin-top:16px; }
+  .err { color:#ff6b6b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>M<span class="dot">.</span>O<span class="dot">.</span>R<span class="dot">.</span>P<span class="dot">.</span>H<span class="dot">.</span>A<span class="dot">.</span> — Admin</h1>
+  <div class="sub">Who has signed in to download MORPHA.</div>
+
+  <!-- signed out -->
+  <div id="view-signin" class="card center" style="display:none">
+    <p>Sign in with the admin Google account to continue.</p>
+    <button class="btn" id="signin-btn" type="button">Sign in with Google</button>
+    <p class="err" id="signin-err" style="min-height:1.2em"></p>
+  </div>
+
+  <!-- not the admin -->
+  <div id="view-denied" class="card center" style="display:none">
+    <p>This page is for the MORPHA admin only.</p>
+    <p class="muted" id="denied-who"></p>
+    <button class="link" id="signout-denied" type="button">Sign out</button>
+  </div>
+
+  <!-- loading -->
+  <div id="view-loading" class="card center" style="display:none">
+    <p class="muted">Loading…</p>
+  </div>
+
+  <!-- dashboard -->
+  <div id="view-dash" style="display:none">
+    <div class="row" style="margin-top:16px">
+      <div class="muted" id="dash-who"></div>
+      <div>
+        <button class="link" id="refresh" type="button">Refresh</button>
+        &nbsp;·&nbsp;
+        <button class="link" id="signout" type="button">Sign out</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="s-total">—</div><div class="k">Total users</div></div>
+      <div class="stat"><div class="n green" id="s-active">—</div><div class="k">Active on site · last 15 min</div></div>
+      <div class="stat"><div class="n" id="s-downloads">—</div><div class="k">Total downloads</div></div>
+      <div class="stat"><div class="n" id="s-week">—</div><div class="k">New this week</div></div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Email</th><th>Name</th><th>First seen</th><th>Last active</th><th>Sign-ins</th><th>Downloads</th><th>Last download</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="warnbox">
+      <b>About “usage hours”:</b> this page counts people who sign in on the download site, not time spent running MORPHA on their PCs. The installed app stays on each user’s machine and does not report usage. Showing real “online now” and usage hours would require adding anonymous heartbeats to the app — ask Claude to set that up if you want it.
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBkFbpZWlouAKNoQcR_DbKQUsu6yM0abOE",
+    authDomain: "morpha-ai.firebaseapp.com",
+    projectId: "morpha-ai",
+    storageBucket: "morpha-ai.firebasestorage.app",
+    messagingSenderId: "739948031204",
+    appId: "1:739948031204:web:fa9a1f46f09217e54710f1"
+  };
+
+  const ADMIN_EMAIL = "sujithsujith1633@gmail.com";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  const views = {
+    signin: document.getElementById("view-signin"),
+    denied: document.getElementById("view-denied"),
+    loading: document.getElementById("view-loading"),
+    dash: document.getElementById("view-dash")
+  };
+  function show(name) { for (const k in views) views[k].style.display = (k === name ? "" : "none"); }
+
+  document.getElementById("signin-btn").addEventListener("click", async () => {
+    document.getElementById("signin-err").textContent = "";
+    try { await signInWithPopup(auth, provider); }
+    catch (e) { document.getElementById("signin-err").textContent = "Sign-in didn’t complete: " + (e.code || e.message); }
+  });
+  document.getElementById("signout").addEventListener("click", () => signOut(auth));
+  document.getElementById("signout-denied").addEventListener("click", () => signOut(auth));
+  document.getElementById("refresh").addEventListener("click", () => loadUsers());
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) { show("signin"); return; }
+    if ((user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      document.getElementById("denied-who").textContent = "Signed in as " + user.email;
+      show("denied");
+      return;
+    }
+    document.getElementById("dash-who").textContent = "Signed in as " + user.email;
+    loadUsers();
+  });
+
+  function ts(v) {
+    if (!v || !v.toDate) return "—";
+    const d = v.toDate();
+    return d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" }) +
+           " " + d.toLocaleTimeString(undefined, { hour:"2-digit", minute:"2-digit" });
+  }
+
+  async function loadUsers() {
+    show("loading");
+    try {
+      const snap = await getDocs(collection(db, "users"));
+      const users = [];
+      snap.forEach((d) => users.push(d.data()));
+      users.sort((a, b) => (b.lastSeen?.toMillis?.() || 0) - (a.lastSeen?.toMillis?.() || 0));
+
+      const now = Date.now();
+      const active = users.filter((u) => u.lastSeen?.toMillis && (now - u.lastSeen.toMillis()) < 15 * 60 * 1000).length;
+      const week = users.filter((u) => u.firstSeen?.toMillis && (now - u.firstSeen.toMillis()) < 7 * 24 * 60 * 60 * 1000).length;
+      const downloads = users.reduce((n, u) => n + (u.downloadCount || 0), 0);
+
+      document.getElementById("s-total").textContent = users.length;
+      document.getElementById("s-active").textContent = active;
+      document.getElementById("s-downloads").textContent = downloads;
+      document.getElementById("s-week").textContent = week;
+
+      const rows = document.getElementById("rows");
+      rows.innerHTML = "";
+      if (!users.length) {
+        rows.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No users yet.</td></tr>';
+      }
+      for (const u of users) {
+        const tr = document.createElement("tr");
+        const cells = [
+          { t: u.email || "—", cls: "email" },
+          { t: u.name || "—" },
+          { t: ts(u.firstSeen) },
+          { t: ts(u.lastSeen) },
+          { t: String(u.signInCount ?? 0) },
+          { t: String(u.downloadCount ?? 0) },
+          { t: ts(u.lastDownload) }
+        ];
+        for (const c of cells) {
+          const td = document.createElement("td");
+          if (c.cls) td.className = c.cls;
+          td.textContent = c.t;
+          tr.appendChild(td);
+        }
+        rows.appendChild(tr);
+      }
+      show("dash");
+    } catch (e) {
+      show("dash");
+      document.getElementById("rows").innerHTML =
+        '<tr><td colspan="7" class="err" style="padding:24px">Couldn’t load users: ' + (e.code || e.message) +
+        '. Make sure Firestore is enabled and the security rules are published.</td></tr>';
+    }
+  }
+</script>
+</body>
+</html>

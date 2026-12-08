@@ -138,6 +138,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBkFbpZWlouAKNoQcR_DbKQUsu6yM0abOE",
@@ -152,7 +153,34 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const db = getFirestore(app);
   const provider = new GoogleAuthProvider();
+
+  // Record / refresh this user's record so the admin page can count users.
+  async function recordVisit(user, isFreshSignIn) {
+    try {
+      const ref = doc(db, "users", user.uid);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, {
+          email: user.email || "",
+          name: user.displayName || "",
+          firstSeen: serverTimestamp(),
+          lastSeen: serverTimestamp(),
+          signInCount: 1,
+          downloadCount: 0,
+          lastDownload: null
+        });
+      } else {
+        await updateDoc(ref, {
+          email: user.email || "",
+          name: user.displayName || "",
+          lastSeen: serverTimestamp(),
+          ...(isFreshSignIn ? { signInCount: increment(1) } : {})
+        });
+      }
+    } catch (e) { /* recording must never block the user */ }
+  }
 
   const signinBox = document.getElementById("gate-signin");
   const dlBox = document.getElementById("gate-download");
@@ -164,12 +192,18 @@
 
   function say(msg) { statusEl.textContent = msg || ""; }
 
+  // Set at click time (before any async) so the auth-state handler can tell a
+  // brand-new sign-in from a restored session and count it exactly once.
+  let pendingFreshSignIn = false;
+
   signinBtn.addEventListener("click", async () => {
+    pendingFreshSignIn = true;
     say("Opening Google sign-in…");
     try {
       await signInWithPopup(auth, provider);
       say("");
     } catch (e) {
+      pendingFreshSignIn = false;
       say("Sign-in didn’t complete: " + (e.code || e.message));
     }
   });
@@ -184,6 +218,8 @@
       signinBox.style.display = "none";
       dlBox.style.display = "";
       whoEl.textContent = "Signed in as " + (user.email || user.displayName || "your account");
+      recordVisit(user, pendingFreshSignIn);
+      pendingFreshSignIn = false;
     } else {
       signinBox.style.display = "";
       dlBox.style.display = "none";
@@ -191,8 +227,15 @@
     }
   });
 
-  downloadBtn.addEventListener("click", () => {
-    if (!auth.currentUser) { say("Please sign in first."); return; }
+  downloadBtn.addEventListener("click", async () => {
+    const user = auth.currentUser;
+    if (!user) { say("Please sign in first."); return; }
+    try {
+      await updateDoc(doc(db, "users", user.uid), {
+        downloadCount: increment(1),
+        lastDownload: serverTimestamp()
+      });
+    } catch (e) { /* don't block the download if recording fails */ }
     const a = document.createElement("a");
     a.href = SETUP_FILE;
     a.download = SETUP_FILE;

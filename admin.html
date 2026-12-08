@@ -27,6 +27,7 @@
   th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
   th { color:var(--dim); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
   td.email { font-weight:600; white-space:normal; }
+  td.online { color:var(--green); font-weight:600; }
   tr:hover td { background:#0e1622; }
   .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; }
   .row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
@@ -72,22 +73,22 @@
 
     <div class="stats">
       <div class="stat"><div class="n" id="s-total">—</div><div class="k">Total users</div></div>
-      <div class="stat"><div class="n green" id="s-active">—</div><div class="k">Active on site · last 15 min</div></div>
+      <div class="stat"><div class="n green" id="s-online">—</div><div class="k">Using MORPHA now</div></div>
+      <div class="stat"><div class="n" id="s-usage">—</div><div class="k">Total usage · hours</div></div>
       <div class="stat"><div class="n" id="s-downloads">—</div><div class="k">Total downloads</div></div>
-      <div class="stat"><div class="n" id="s-week">—</div><div class="k">New this week</div></div>
     </div>
 
     <div class="tablewrap">
       <table>
         <thead>
-          <tr><th>Email</th><th>Name</th><th>First seen</th><th>Last active</th><th>Sign-ins</th><th>Downloads</th><th>Last download</th></tr>
+          <tr><th>Email</th><th>Name</th><th>Status</th><th>Usage (hrs)</th><th>Last in app</th><th>First seen</th><th>Sign-ins</th><th>Downloads</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
 
     <div class="warnbox">
-      <b>About “usage hours”:</b> this page counts people who sign in on the download site, not time spent running MORPHA on their PCs. The installed app stays on each user’s machine and does not report usage. Showing real “online now” and usage hours would require adding anonymous heartbeats to the app — ask Claude to set that up if you want it.
+      <b>How this is measured:</b> “Using MORPHA now” and usage hours come from the app itself — it sends a heartbeat each minute while running, under the account the user signed in with. “Status” shows a user as online if their app reported within the last 3 minutes. A user can also appear here from the download site before ever opening the app.
     </div>
   </div>
 </div>
@@ -154,33 +155,44 @@
       const snap = await getDocs(collection(db, "users"));
       const users = [];
       snap.forEach((d) => users.push(d.data()));
-      users.sort((a, b) => (b.lastSeen?.toMillis?.() || 0) - (a.lastSeen?.toMillis?.() || 0));
 
       const now = Date.now();
-      const active = users.filter((u) => u.lastSeen?.toMillis && (now - u.lastSeen.toMillis()) < 15 * 60 * 1000).length;
-      const week = users.filter((u) => u.firstSeen?.toMillis && (now - u.firstSeen.toMillis()) < 7 * 24 * 60 * 60 * 1000).length;
+      const isOnline = (u) => u.appLastSeen?.toMillis && (now - u.appLastSeen.toMillis()) < 3 * 60 * 1000;
+      // Online first, then most recently active in the app.
+      users.sort((a, b) =>
+        (isOnline(b) - isOnline(a)) ||
+        ((b.appLastSeen?.toMillis?.() || 0) - (a.appLastSeen?.toMillis?.() || 0)) ||
+        ((b.lastSeen?.toMillis?.() || 0) - (a.lastSeen?.toMillis?.() || 0))
+      );
+
+      const online = users.filter(isOnline).length;
+      const usageHrs = users.reduce((n, u) => n + (u.totalUsageSeconds || 0), 0) / 3600;
       const downloads = users.reduce((n, u) => n + (u.downloadCount || 0), 0);
 
       document.getElementById("s-total").textContent = users.length;
-      document.getElementById("s-active").textContent = active;
+      document.getElementById("s-online").textContent = online;
+      document.getElementById("s-usage").textContent = usageHrs.toFixed(1);
       document.getElementById("s-downloads").textContent = downloads;
-      document.getElementById("s-week").textContent = week;
 
       const rows = document.getElementById("rows");
       rows.innerHTML = "";
       if (!users.length) {
-        rows.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No users yet.</td></tr>';
+        rows.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">No users yet.</td></tr>';
       }
       for (const u of users) {
         const tr = document.createElement("tr");
+        const on = isOnline(u);
+        const hrs = ((u.totalUsageSeconds || 0) / 3600).toFixed(1);
+        const status = on ? "● Online" : (u.appLastSeen ? "Offline" : "Not opened");
         const cells = [
           { t: u.email || "—", cls: "email" },
           { t: u.name || "—" },
+          { t: status, cls: on ? "online" : "muted" },
+          { t: hrs },
+          { t: ts(u.appLastSeen) },
           { t: ts(u.firstSeen) },
-          { t: ts(u.lastSeen) },
           { t: String(u.signInCount ?? 0) },
-          { t: String(u.downloadCount ?? 0) },
-          { t: ts(u.lastDownload) }
+          { t: String(u.downloadCount ?? 0) }
         ];
         for (const c of cells) {
           const td = document.createElement("td");
@@ -194,7 +206,7 @@
     } catch (e) {
       show("dash");
       document.getElementById("rows").innerHTML =
-        '<tr><td colspan="7" class="err" style="padding:24px">Couldn’t load users: ' + (e.code || e.message) +
+        '<tr><td colspan="8" class="err" style="padding:24px">Couldn’t load users: ' + (e.code || e.message) +
         '. Make sure Firestore is enabled and the security rules are published.</td></tr>';
     }
   }

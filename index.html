@@ -75,8 +75,17 @@
     <p class="by">Created by <b>Sujith M</b></p>
 
     <div class="cta">
-      <a class="btn" href="MORPHA-Setup-2.1.0.exe" download>⬇ Download for Windows</a>
-      <div class="sub">MORPHA-Setup-2.1.0.exe · about 23 MB · Windows 10 / 11 (64-bit) · free</div>
+      <div id="gate-signin">
+        <button class="btn" id="signin-btn" type="button">Sign in with Google to download</button>
+        <div class="sub">Free · one tap. Your Google sign-in is used only to let you download and to count users — nothing else.</div>
+      </div>
+      <div id="gate-download" style="display:none">
+        <button class="btn" id="download-btn" type="button">⬇ Download for Windows</button>
+        <div class="sub">MORPHA-Setup-2.1.0.exe · about 23 MB · Windows 10 / 11 (64-bit) · free</div>
+        <div class="sub" id="who"></div>
+        <div class="sub"><a href="#" id="signout-link">Sign out</a></div>
+      </div>
+      <div class="sub" id="gate-status" style="min-height:1.2em"></div>
     </div>
   </header>
 
@@ -125,5 +134,73 @@
   </footer>
 
 </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBkFbpZWlouAKNoQcR_DbKQUsu6yM0abOE",
+    authDomain: "morpha-ai.firebaseapp.com",
+    projectId: "morpha-ai",
+    storageBucket: "morpha-ai.firebasestorage.app",
+    messagingSenderId: "739948031204",
+    appId: "1:739948031204:web:fa9a1f46f09217e54710f1"
+  };
+
+  const SETUP_FILE = "MORPHA-Setup-2.1.0.exe";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  const signinBox = document.getElementById("gate-signin");
+  const dlBox = document.getElementById("gate-download");
+  const statusEl = document.getElementById("gate-status");
+  const whoEl = document.getElementById("who");
+  const signinBtn = document.getElementById("signin-btn");
+  const downloadBtn = document.getElementById("download-btn");
+  const signoutLink = document.getElementById("signout-link");
+
+  function say(msg) { statusEl.textContent = msg || ""; }
+
+  signinBtn.addEventListener("click", async () => {
+    say("Opening Google sign-in…");
+    try {
+      await signInWithPopup(auth, provider);
+      say("");
+    } catch (e) {
+      say("Sign-in didn’t complete: " + (e.code || e.message));
+    }
+  });
+
+  signoutLink.addEventListener("click", async (e) => {
+    e.preventDefault();
+    try { await signOut(auth); } catch (_) {}
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      signinBox.style.display = "none";
+      dlBox.style.display = "";
+      whoEl.textContent = "Signed in as " + (user.email || user.displayName || "your account");
+    } else {
+      signinBox.style.display = "";
+      dlBox.style.display = "none";
+      whoEl.textContent = "";
+    }
+  });
+
+  downloadBtn.addEventListener("click", () => {
+    if (!auth.currentUser) { say("Please sign in first."); return; }
+    const a = document.createElement("a");
+    a.href = SETUP_FILE;
+    a.download = SETUP_FILE;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    say("Download started. If nothing happens, check your browser’s downloads.");
+  });
+</script>
 </body>
 </html>

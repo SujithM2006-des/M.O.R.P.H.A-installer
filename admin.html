@@ -96,7 +96,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { initializeFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBkFbpZWlouAKNoQcR_DbKQUsu6yM0abOE",
@@ -111,7 +111,9 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const db = getFirestore(app);
+  // Force long-polling: restrictive networks/proxies block Firestore's default
+  // streaming transport, which otherwise makes reads hang forever.
+  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
   const provider = new GoogleAuthProvider();
 
   const views = {
@@ -149,10 +151,17 @@
            " " + d.toLocaleTimeString(undefined, { hour:"2-digit", minute:"2-digit" });
   }
 
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timed out — your network may be blocking Firestore")), ms))
+    ]);
+  }
+
   async function loadUsers() {
     show("loading");
     try {
-      const snap = await getDocs(collection(db, "users"));
+      const snap = await withTimeout(getDocs(collection(db, "users")), 20000);
       const users = [];
       snap.forEach((d) => users.push(d.data()));
 

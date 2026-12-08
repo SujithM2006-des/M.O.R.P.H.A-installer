@@ -80,7 +80,7 @@
         <div class="sub">Free · one tap. Your Google sign-in is used only to let you download and to count users — nothing else.</div>
       </div>
       <div id="gate-download" style="display:none">
-        <button class="btn" id="download-btn" type="button">⬇ Download for Windows</button>
+        <a class="btn" id="download-btn" href="MORPHA-2.1.0.zip" download="MORPHA-2.1.0.zip" type="application/zip">⬇ Download for Windows</a>
         <div class="sub">MORPHA-2.1.0.zip · about 24 MB · Windows 10 / 11 (64-bit) · free</div>
         <div class="sub">A zip with the installer and uninstaller — unzip, run <b>MORPHA-Setup</b> to install; keep <b>MORPHA-Uninstall</b> to remove it later.</div>
         <div class="sub" id="who"></div>
@@ -150,8 +150,6 @@
     messagingSenderId: "739948031204",
     appId: "1:739948031204:web:fa9a1f46f09217e54710f1"
   };
-
-  const SETUP_FILE = "MORPHA-2.1.0.zip";
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
@@ -229,18 +227,12 @@
     }
   });
 
-  downloadBtn.addEventListener("click", () => {
+  downloadBtn.addEventListener("click", (e) => {
     const user = auth.currentUser;
-    if (!user) { say("Please sign in first."); return; }
-    // Start the download first, inside the click gesture, so the browser never
-    // blocks it. Record the download in the background — a slow or blocked
-    // Firestore write must never hold up or cancel the download.
-    const a = document.createElement("a");
-    a.href = SETUP_FILE;
-    a.download = SETUP_FILE;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    if (!user) { e.preventDefault(); say("Please sign in first."); return; }
+    // The button is a real <a download> link, so the browser handles the
+    // download itself and names the file MORPHA-2.1.0.zip. We only note it and
+    // record it in the background — never block or replace the native download.
     say("Download started. If nothing happens, check your browser’s downloads.");
     updateDoc(doc(db, "users", user.uid), {
       downloadCount: increment(1),

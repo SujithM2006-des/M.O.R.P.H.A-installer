@@ -96,7 +96,6 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { initializeFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBkFbpZWlouAKNoQcR_DbKQUsu6yM0abOE",
@@ -111,10 +110,15 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  // Force long-polling: restrictive networks/proxies block Firestore's default
-  // streaming transport, which otherwise makes reads hang forever.
-  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
   const provider = new GoogleAuthProvider();
+
+  // Some networks block the Firestore SDK's streaming/WebChannel transport —
+  // even with long-polling the reads hang forever — while plain HTTPS to
+  // firestore.googleapis.com works fine. So we read over the REST Documents
+  // API with the admin's Firebase ID token; security rules still apply.
+  const REST_BASE = "https://firestore.googleapis.com/v1/projects/" +
+    firebaseConfig.projectId + "/databases/(default)/documents";
+  let currentUser = null;
 
   const views = {
     signin: document.getElementById("view-signin"),
@@ -134,6 +138,7 @@
   document.getElementById("refresh").addEventListener("click", () => loadUsers());
 
   onAuthStateChanged(auth, (user) => {
+    currentUser = user;
     if (!user) { show("signin"); return; }
     if ((user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
       document.getElementById("denied-who").textContent = "Signed in as " + user.email;
@@ -144,34 +149,82 @@
     loadUsers();
   });
 
-  function ts(v) {
-    if (!v || !v.toDate) return "—";
-    const d = v.toDate();
+  // --- Firestore REST field decoding ---------------------------------------
+  // The REST Documents API returns each field as a typed wrapper
+  // ({stringValue}, {integerValue}, {timestampValue}, …). Turn a document's
+  // fields into a plain object; timestamps become epoch-millis numbers.
+  function decodeValue(f) {
+    if (!f || typeof f !== "object") return undefined;
+    if ("stringValue" in f) return f.stringValue;
+    if ("integerValue" in f) return Number(f.integerValue);
+    if ("doubleValue" in f) return f.doubleValue;
+    if ("booleanValue" in f) return f.booleanValue;
+    if ("timestampValue" in f) return new Date(f.timestampValue).getTime();
+    if ("nullValue" in f) return null;
+    if ("mapValue" in f) {
+      const o = {}, mf = f.mapValue.fields || {};
+      for (const k in mf) o[k] = decodeValue(mf[k]);
+      return o;
+    }
+    if ("arrayValue" in f) return (f.arrayValue.values || []).map(decodeValue);
+    return undefined;
+  }
+  function decodeDoc(d) {
+    const o = {}, fields = d.fields || {};
+    for (const k in fields) o[k] = decodeValue(fields[k]);
+    return o;
+  }
+
+  function ts(ms) {
+    if (!ms) return "—";
+    const d = new Date(ms);
     return d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" }) +
            " " + d.toLocaleTimeString(undefined, { hour:"2-digit", minute:"2-digit" });
   }
 
-  function withTimeout(promise, ms) {
-    return Promise.race([
-      promise,
-      new Promise((_, reject) => setTimeout(() => reject(new Error("timed out — your network may be blocking Firestore")), ms))
-    ]);
+  // Fetch all docs in a collection over REST, following pagination.
+  async function fetchCollection(path, token) {
+    const users = [];
+    let pageToken = "";
+    for (let i = 0; i < 50; i++) {              // hard cap: 50 pages
+      const url = REST_BASE + "/" + path + "?pageSize=300" +
+        (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      let res;
+      try {
+        res = await fetch(url, {
+          headers: { Authorization: "Bearer " + token },
+          signal: ctrl.signal
+        });
+      } finally { clearTimeout(timer); }
+      if (!res.ok) {
+        let msg = "HTTP " + res.status;
+        try { const j = await res.json(); if (j.error?.message) msg = j.error.message; } catch {}
+        throw new Error(msg);
+      }
+      const data = await res.json();
+      for (const d of (data.documents || [])) users.push(decodeDoc(d));
+      pageToken = data.nextPageToken || "";
+      if (!pageToken) break;
+    }
+    return users;
   }
 
   async function loadUsers() {
     show("loading");
     try {
-      const snap = await withTimeout(getDocs(collection(db, "users")), 20000);
-      const users = [];
-      snap.forEach((d) => users.push(d.data()));
+      if (!currentUser) throw new Error("not signed in");
+      const token = await currentUser.getIdToken();
+      const users = await fetchCollection("users", token);
 
       const now = Date.now();
-      const isOnline = (u) => u.appLastSeen?.toMillis && (now - u.appLastSeen.toMillis()) < 3 * 60 * 1000;
+      const isOnline = (u) => u.appLastSeen && (now - u.appLastSeen) < 3 * 60 * 1000;
       // Online first, then most recently active in the app.
       users.sort((a, b) =>
         (isOnline(b) - isOnline(a)) ||
-        ((b.appLastSeen?.toMillis?.() || 0) - (a.appLastSeen?.toMillis?.() || 0)) ||
-        ((b.lastSeen?.toMillis?.() || 0) - (a.lastSeen?.toMillis?.() || 0))
+        ((b.appLastSeen || 0) - (a.appLastSeen || 0)) ||
+        ((b.lastSeen || 0) - (a.lastSeen || 0))
       );
 
       const online = users.filter(isOnline).length;
@@ -215,7 +268,7 @@
     } catch (e) {
       show("dash");
       document.getElementById("rows").innerHTML =
-        '<tr><td colspan="8" class="err" style="padding:24px">Couldn’t load users: ' + (e.code || e.message) +
+        '<tr><td colspan="8" class="err" style="padding:24px">Couldn’t load users: ' + (e.message || e) +
         '. Make sure Firestore is enabled and the security rules are published.</td></tr>';
     }
   }

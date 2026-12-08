@@ -178,7 +178,7 @@
   const incr = (fieldPath, n) => ({ fieldPath, increment: { integerValue: String(n) } });
 
   async function getUserDoc(uid, token) {
-    const res = await fetch(REST + "/users/" + uid, { headers: { Authorization: "Bearer " + token } });
+    const res = await fetch(REST + "/users/" + uid + "?key=" + firebaseConfig.apiKey, { headers: { Authorization: "Bearer " + token } });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error("get " + res.status);
     return res.json();
@@ -192,7 +192,7 @@
       updateMask: { fieldPaths: Object.keys(fields) }
     };
     if (transforms && transforms.length) write.updateTransforms = transforms;
-    const res = await fetch(REST + ":commit", {
+    const res = await fetch(REST + ":commit?key=" + firebaseConfig.apiKey, {
       method: "POST",
       headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify({ writes: [write] })

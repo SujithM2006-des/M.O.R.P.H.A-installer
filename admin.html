@@ -187,7 +187,7 @@
     const users = [];
     let pageToken = "";
     for (let i = 0; i < 50; i++) {              // hard cap: 50 pages
-      const url = REST_BASE + "/" + path + "?pageSize=300" +
+      const url = REST_BASE + "/" + path + "?pageSize=300&key=" + firebaseConfig.apiKey +
         (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 20000);

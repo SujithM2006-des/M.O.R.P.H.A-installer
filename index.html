@@ -229,15 +229,12 @@
     }
   });
 
-  downloadBtn.addEventListener("click", async () => {
+  downloadBtn.addEventListener("click", () => {
     const user = auth.currentUser;
     if (!user) { say("Please sign in first."); return; }
-    try {
-      await updateDoc(doc(db, "users", user.uid), {
-        downloadCount: increment(1),
-        lastDownload: serverTimestamp()
-      });
-    } catch (e) { /* don't block the download if recording fails */ }
+    // Start the download first, inside the click gesture, so the browser never
+    // blocks it. Record the download in the background — a slow or blocked
+    // Firestore write must never hold up or cancel the download.
     const a = document.createElement("a");
     a.href = SETUP_FILE;
     a.download = SETUP_FILE;
@@ -245,6 +242,10 @@
     a.click();
     a.remove();
     say("Download started. If nothing happens, check your browser’s downloads.");
+    updateDoc(doc(db, "users", user.uid), {
+      downloadCount: increment(1),
+      lastDownload: serverTimestamp()
+    }).catch(() => {});
   });
 </script>
 </body>

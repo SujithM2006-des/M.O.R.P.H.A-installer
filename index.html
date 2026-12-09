@@ -17,43 +17,95 @@
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
-    background:
-      radial-gradient(1100px 600px at 50% -10%, rgba(63,182,255,.14), transparent 60%),
-      linear-gradient(180deg,var(--bg),var(--bg2));
+    background:linear-gradient(180deg,var(--bg),var(--bg2));
     color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
-    line-height:1.6; min-height:100vh;
+    line-height:1.6; min-height:100vh; overflow-x:hidden; position:relative;
   }
-  a{color:var(--cyan)}
-  .wrap{max-width:860px; margin:0 auto; padding:0 20px}
-  header{text-align:center; padding:72px 20px 36px}
+  /* drifting aurora glow + faint grid behind everything */
+  body::before{
+    content:""; position:fixed; inset:-25%; z-index:-2; pointer-events:none; filter:blur(8px);
+    background:
+      radial-gradient(60vmax 60vmax at 18% 8%, rgba(63,182,255,.20), transparent 60%),
+      radial-gradient(52vmax 52vmax at 86% 14%, rgba(25,216,210,.16), transparent 60%),
+      radial-gradient(56vmax 56vmax at 60% 92%, rgba(63,182,255,.14), transparent 60%);
+    animation:aurora 22s ease-in-out infinite alternate;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.4;
+    background-image:
+      linear-gradient(rgba(63,182,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(63,182,255,.06) 1px, transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask-image:radial-gradient(circle at 50% 28%, #000 0%, transparent 72%);
+    mask-image:radial-gradient(circle at 50% 28%, #000 0%, transparent 72%);
+    animation:gridmove 38s linear infinite;
+  }
+  @keyframes aurora{ 0%{transform:translate3d(0,0,0) scale(1)} 50%{transform:translate3d(2%,-2%,0) scale(1.06)} 100%{transform:translate3d(-2%,1%,0) scale(1.03)} }
+  @keyframes gridmove{ from{background-position:0 0,0 0} to{background-position:46px 46px,46px 46px} }
+  a{color:var(--cyan); transition:color .15s ease}
+  a:hover{color:var(--cyan2)}
+  .wrap{max-width:860px; margin:0 auto; padding:0 20px; position:relative; z-index:1}
+  header{text-align:center; padding:84px 20px 36px}
+  /* arc-reactor logo: pulsing core + counter-rotating rings */
   .logo{
-    width:84px;height:84px;margin:0 auto 20px;border-radius:50%;
-    border:2px solid rgba(63,182,255,.5);
-    background:radial-gradient(circle at 50% 42%, rgba(63,182,255,.55), rgba(4,14,28,.1) 62%);
-    box-shadow:0 0 44px rgba(63,182,255,.35), inset 0 0 26px rgba(63,182,255,.3);
+    position:relative; width:106px; height:106px; margin:0 auto 24px; border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, rgba(140,230,255,.95), rgba(63,182,255,.5) 38%, rgba(4,14,28,.1) 66%);
+    box-shadow:0 0 50px rgba(63,182,255,.45), inset 0 0 26px rgba(63,182,255,.5);
+    animation:corepulse 3.2s ease-in-out infinite, dropin .9s cubic-bezier(.2,.8,.2,1) both;
   }
-  h1{font-size:clamp(30px,6vw,52px); letter-spacing:.18em; margin:.2em 0 .1em}
+  .logo::before,.logo::after{content:""; position:absolute; border-radius:50%}
+  .logo::before{ inset:-9px; border:2px solid transparent;
+    background:conic-gradient(from 0deg, transparent 0 18%, var(--cyan) 42%, var(--cyan2) 58%, transparent 80% 100%) border-box;
+    -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+    animation:spin 6s linear infinite; }
+  .logo::after{ inset:12px; border:1px dashed rgba(63,182,255,.55); animation:spin 15s linear infinite reverse; }
+  @keyframes spin{ to{transform:rotate(360deg)} }
+  @keyframes corepulse{ 0%,100%{box-shadow:0 0 50px rgba(63,182,255,.4), inset 0 0 26px rgba(63,182,255,.45)} 50%{box-shadow:0 0 74px rgba(63,182,255,.72), inset 0 0 34px rgba(63,182,255,.66)} }
+  @keyframes dropin{ from{opacity:0; transform:translateY(-16px) scale(.9)} to{opacity:1; transform:none} }
+  h1{font-size:clamp(30px,6vw,54px); letter-spacing:.2em; margin:.2em 0 .1em;
+     background:linear-gradient(180deg,#ffffff,var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent;
+     text-shadow:0 0 34px rgba(63,182,255,.22)}
   .tag{color:var(--dim); font-size:clamp(15px,2.4vw,19px); margin:0}
   .by{margin-top:14px; color:var(--dim); font-size:14px}
   .by b{color:var(--cyan)}
-  .cta{text-align:center; margin:30px 0 8px}
+  /* hero entrance stagger */
+  header h1{animation:fadeUp .8s .10s both}
+  header .tag{animation:fadeUp .8s .22s both}
+  header .by{animation:fadeUp .8s .32s both}
+  header .cta{animation:fadeUp .8s .44s both}
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:none} }
+  .cta{text-align:center; margin:34px 0 8px}
   .btn{
-    display:inline-block; text-decoration:none; font-weight:700; font-size:18px;
-    color:#02132b; background:linear-gradient(180deg,var(--cyan2),var(--cyan));
-    padding:16px 34px; border-radius:14px; box-shadow:0 10px 30px rgba(63,182,255,.35);
-    transition:transform .12s ease, box-shadow .12s ease;
+    position:relative; overflow:hidden; display:inline-block; text-decoration:none; font-weight:700; font-size:18px;
+    color:#02132b; background:linear-gradient(135deg,var(--cyan2),var(--cyan));
+    padding:16px 36px; border-radius:14px; box-shadow:0 10px 30px rgba(63,182,255,.4);
+    transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
   }
-  .btn:hover{transform:translateY(-2px); box-shadow:0 14px 38px rgba(63,182,255,.5)}
+  .btn::after{content:""; position:absolute; top:0; left:-130%; width:55%; height:100%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform:skewX(-20deg);
+    animation:sheen 3.8s ease-in-out infinite}
+  @keyframes sheen{ 0%,62%{left:-130%} 86%,100%{left:150%} }
+  .btn:hover{transform:translateY(-3px) scale(1.02); box-shadow:0 18px 46px rgba(63,182,255,.6); filter:brightness(1.06)}
+  .btn:active{transform:translateY(-1px) scale(.99)}
   .sub{color:var(--dim); font-size:13px; margin-top:12px}
   section{
-    background:linear-gradient(160deg,rgba(10,31,69,.92),rgba(3,9,28,.92));
-    border:1px solid var(--line); border-radius:16px; padding:22px 24px; margin:18px 0;
+    background:linear-gradient(160deg,rgba(10,31,69,.72),rgba(3,9,28,.72));
+    border:1px solid var(--line); border-radius:16px; padding:24px 26px; margin:18px 0;
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 10px 40px rgba(0,0,0,.25);
+    transition:border-color .25s ease, box-shadow .25s ease;
   }
-  h2{color:var(--cyan); font-size:19px; margin:0 0 12px; letter-spacing:.03em}
+  section:hover{border-color:rgba(63,182,255,.5); box-shadow:0 14px 48px rgba(63,182,255,.14)}
+  /* scroll reveal — class added by JS, so no-JS still shows content */
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1; transform:none}
+  h2{color:var(--cyan); font-size:20px; margin:0 0 14px; letter-spacing:.03em; display:flex; align-items:center; gap:10px}
+  h2::before{content:""; width:9px; height:9px; border-radius:50%; background:var(--cyan2); box-shadow:0 0 12px var(--cyan2); flex:0 0 auto}
   ul{margin:8px 0; padding-left:20px}
-  li{margin:5px 0}
+  li{margin:6px 0}
   .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px}
-  .card{background:rgba(63,182,255,.06); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+  .card{background:rgba(63,182,255,.06); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease}
+  .card:hover{transform:translateY(-4px); border-color:var(--cyan); background:rgba(63,182,255,.1); box-shadow:0 14px 34px rgba(63,182,255,.22)}
   .card b{color:var(--ink)}
   code,.hash{font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:12.5px; word-break:break-all}
   .hash{display:block; background:#02132b; border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:var(--cyan2); margin-top:8px}
@@ -63,6 +115,11 @@
   footer{text-align:center; color:var(--dim); font-size:13px; padding:30px 20px 60px}
   footer b{color:var(--cyan)}
   .note{color:var(--dim); font-size:13px}
+  #gate-restricted{animation:fadeUp .4s both}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important; transition:none !important}
+    .reveal{opacity:1; transform:none}
+  }
 </style>
 </head>
 <body>
@@ -310,6 +367,19 @@
       await commitWrite(user.uid, token, {}, [incr("downloadCount", 1), serverTime("lastDownload")]);
     })().catch(() => {});
   });
+</script>
+<script>
+  // Progressive enhancement: reveal each section as it scrolls into view.
+  (function () {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = document.querySelectorAll('section');
+    els.forEach(el => el.classList.add('reveal'));
+    if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); return; }
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }, { threshold: 0.12 });
+    els.forEach(el => io.observe(el));
+  })();
 </script>
 </body>
 </html>

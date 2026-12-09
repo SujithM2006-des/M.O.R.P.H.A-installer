@@ -86,6 +86,11 @@
         <div class="sub" id="who"></div>
         <div class="sub"><a href="#" id="signout-link">Sign out</a></div>
       </div>
+      <div id="gate-restricted" style="display:none">
+        <div class="sub" style="color:#ff9a9a; font-weight:700; font-size:16px">🚫 Your access has been restricted</div>
+        <div class="sub">The administrator has restricted this account from downloading or using MORPHA. If you think this is a mistake, please contact the developer.</div>
+        <div class="sub"><a href="#" id="signout-link2">Sign out</a></div>
+      </div>
       <div class="sub" id="gate-status" style="min-height:1.2em"></div>
     </div>
   </header>
@@ -213,22 +218,29 @@
           downloadCount: 0,
           lastDownload: null
         }, [serverTime("firstSeen"), serverTime("lastSeen")]);
+        return false;
       } else {
         const fields = { email: user.email || "", name: user.displayName || "" };
         const transforms = [serverTime("lastSeen")];
         if (isFreshSignIn) transforms.push(incr("signInCount", 1));
         await commitWrite(user.uid, token, fields, transforms);
+        return existing.fields?.restricted?.booleanValue === true;
       }
-    } catch (e) { /* recording must never block the user */ }
+    } catch (e) { /* recording must never block the user */ return false; }
   }
 
   const signinBox = document.getElementById("gate-signin");
   const dlBox = document.getElementById("gate-download");
+  const restrictedBox = document.getElementById("gate-restricted");
   const statusEl = document.getElementById("gate-status");
   const whoEl = document.getElementById("who");
   const signinBtn = document.getElementById("signin-btn");
   const downloadBtn = document.getElementById("download-btn");
   const signoutLink = document.getElementById("signout-link");
+  const signoutLink2 = document.getElementById("signout-link2");
+
+  // Set once we know the admin has restricted this account — blocks the download.
+  let userRestricted = false;
 
   function say(msg) { statusEl.textContent = msg || ""; }
 
@@ -248,28 +260,47 @@
     }
   });
 
-  signoutLink.addEventListener("click", async (e) => {
-    e.preventDefault();
+  async function doSignOut(e) {
+    if (e) e.preventDefault();
     try { await signOut(auth); } catch (_) {}
-  });
+  }
+  signoutLink.addEventListener("click", doSignOut);
+  signoutLink2.addEventListener("click", doSignOut);
 
   onAuthStateChanged(auth, (user) => {
     if (user) {
       signinBox.style.display = "none";
-      dlBox.style.display = "";
       whoEl.textContent = "Signed in as " + (user.email || user.displayName || "your account");
-      recordVisit(user, pendingFreshSignIn);
+      const fresh = pendingFreshSignIn;
       pendingFreshSignIn = false;
+      say("Checking your access…");
+      // Record the visit, then show the download only if not restricted.
+      (async () => {
+        const restricted = await recordVisit(user, fresh);
+        userRestricted = restricted;
+        if (restricted) {
+          dlBox.style.display = "none";
+          restrictedBox.style.display = "";
+        } else {
+          dlBox.style.display = "";
+          restrictedBox.style.display = "none";
+        }
+        say("");
+      })();
     } else {
+      userRestricted = false;
       signinBox.style.display = "";
       dlBox.style.display = "none";
+      restrictedBox.style.display = "none";
       whoEl.textContent = "";
+      say("");
     }
   });
 
   downloadBtn.addEventListener("click", (e) => {
     const user = auth.currentUser;
     if (!user) { e.preventDefault(); say("Please sign in first."); return; }
+    if (userRestricted) { e.preventDefault(); say("Your access has been restricted by the administrator."); return; }
     // The button is a real <a download> link, so the browser handles the
     // download itself and names the file MORPHA-2.1.0.zip. We only note it and
     // record it in the background — never block or replace the native download.

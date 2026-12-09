@@ -34,6 +34,15 @@
   .muted { color:var(--dim); }
   .warnbox { background:#26211a; border:1px solid #3a2f1d; color:var(--warn); border-radius:12px; padding:12px 14px; font-size:13px; margin-top:16px; }
   .err { color:#ff6b6b; }
+  .act { border:0; border-radius:8px; padding:6px 13px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .act.restrict { background:#3a1d1d; color:#ff9a9a; border:1px solid #5a2a2a; }
+  .act.restrict:hover { background:#4a2525; }
+  .act.permit { background:#14301f; color:#5fe0a0; border:1px solid #1f5a3a; }
+  .act.permit:hover { background:#1a3d28; }
+  .act:disabled { opacity:.5; cursor:default; }
+  .tag-restricted { color:#ff6b6b; font-weight:700; font-size:10px; display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:.05em; }
+  tr.is-restricted td { background:#1f1416; }
+  tr.is-restricted td.email { color:#ff9a9a; }
 </style>
 </head>
 <body>
@@ -81,7 +90,7 @@
     <div class="tablewrap">
       <table>
         <thead>
-          <tr><th>Email</th><th>Name</th><th>Status</th><th>Usage (hrs)</th><th>Last in app</th><th>First seen</th><th>Sign-ins</th><th>Downloads</th></tr>
+          <tr><th>Email</th><th>Name</th><th>Status</th><th>Usage (hrs)</th><th>Last in app</th><th>First seen</th><th>Sign-ins</th><th>Access</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -118,6 +127,7 @@
   // API with the admin's Firebase ID token; security rules still apply.
   const REST_BASE = "https://firestore.googleapis.com/v1/projects/" +
     firebaseConfig.projectId + "/databases/(default)/documents";
+  const DOC_PREFIX = "projects/" + firebaseConfig.projectId + "/databases/(default)/documents";
   let currentUser = null;
 
   const views = {
@@ -204,7 +214,11 @@
         throw new Error(msg);
       }
       const data = await res.json();
-      for (const d of (data.documents || [])) users.push(decodeDoc(d));
+      for (const d of (data.documents || [])) {
+        const obj = decodeDoc(d);
+        obj.uid = (d.name || "").split("/").pop();   // document id = the user's uid
+        users.push(obj);
+      }
       pageToken = data.nextPageToken || "";
       if (!pageToken) break;
     }
@@ -243,6 +257,7 @@
       }
       for (const u of users) {
         const tr = document.createElement("tr");
+        if (u.restricted) tr.className = "is-restricted";
         const on = isOnline(u);
         const hrs = ((u.totalUsageSeconds || 0) / 3600).toFixed(1);
         const status = on ? "● Online" : (u.appLastSeen ? "Offline" : "Not opened");
@@ -253,8 +268,7 @@
           { t: hrs },
           { t: ts(u.appLastSeen) },
           { t: ts(u.firstSeen) },
-          { t: String(u.signInCount ?? 0) },
-          { t: String(u.downloadCount ?? 0) }
+          { t: String(u.signInCount ?? 0) }
         ];
         for (const c of cells) {
           const td = document.createElement("td");
@@ -262,6 +276,20 @@
           td.textContent = c.t;
           tr.appendChild(td);
         }
+        // Access: Restrict / Permit the user (writes the `restricted` flag).
+        const act = document.createElement("td");
+        if (u.restricted) {
+          const tag = document.createElement("span");
+          tag.className = "tag-restricted";
+          tag.textContent = "Restricted";
+          act.appendChild(tag);
+        }
+        const btn = document.createElement("button");
+        btn.className = "act " + (u.restricted ? "permit" : "restrict");
+        btn.textContent = u.restricted ? "Permit" : "Restrict";
+        btn.addEventListener("click", () => setRestricted(u, !u.restricted, btn));
+        act.appendChild(btn);
+        tr.appendChild(act);
         rows.appendChild(tr);
       }
       show("dash");
@@ -270,6 +298,39 @@
       document.getElementById("rows").innerHTML =
         '<tr><td colspan="8" class="err" style="padding:24px">Couldn’t load users: ' + (e.message || e) +
         '. Make sure Firestore is enabled and the security rules are published.</td></tr>';
+    }
+  }
+
+  // Restrict (block) or permit a user by writing the `restricted` flag on their
+  // record. The app reads this on sign-in and blocks restricted users.
+  async function setRestricted(u, value, btn) {
+    if (!currentUser || !u.uid) return;
+    if (value && !confirm("Restrict " + (u.email || "this user") + "? They will be blocked from using MORPHA.")) return;
+    btn.disabled = true;
+    const prev = btn.textContent;
+    btn.textContent = value ? "Restricting…" : "Permitting…";
+    try {
+      const token = await currentUser.getIdToken();
+      const write = {
+        update: { name: DOC_PREFIX + "/users/" + u.uid, fields: { restricted: { booleanValue: value } } },
+        updateMask: { fieldPaths: ["restricted"] }
+      };
+      const res = await fetch(REST_BASE + ":commit?key=" + firebaseConfig.apiKey, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ writes: [write] })
+      });
+      if (!res.ok) {
+        let msg = "HTTP " + res.status;
+        try { const j = await res.json(); if (j.error?.message) msg = j.error.message; } catch {}
+        throw new Error(msg);
+      }
+      await loadUsers();   // refresh the table with the new state
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = prev;
+      alert("Couldn’t update access: " + (e.message || e) +
+            "\n\nIf this says permission denied, publish the updated Firestore rules that let the admin set `restricted`.");
     }
   }
 </script>

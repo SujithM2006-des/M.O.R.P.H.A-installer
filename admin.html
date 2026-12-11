@@ -119,7 +119,7 @@
     </div>
 
     <div class="warnbox">
-      <b>How this is measured:</b> “Using MORPHA now” and usage hours come from the app itself — it sends a heartbeat each minute while running, under the account the user signed in with. “Status” shows a user as online if their app reported within the last 3 minutes. A user can also appear here from the download site before ever opening the app.
+      <b>How this is measured:</b> “Using MORPHA now” and usage hours come from the app itself — it sends a heartbeat each minute while running, under the account the user signed in with. “Status” shows a user as online if their app reported within the last 3 minutes and hasn't reported closing since; closing MORPHA shows them offline within about 30 seconds. The page refreshes itself every 30 seconds. A user can also appear here from the download site before ever opening the app.
     </div>
   </div>
 </div>
@@ -189,6 +189,11 @@
   document.getElementById("signout").addEventListener("click", () => signOut(auth));
   document.getElementById("signout-denied").addEventListener("click", () => signOut(auth));
   document.getElementById("refresh").addEventListener("click", () => loadUsers());
+  // Status kept current: a quiet reload every 30 seconds while the dashboard is open.
+  setInterval(() => {
+    if (document.visibilityState === "visible" && currentUser &&
+        (currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) loadUsers(true);
+  }, 30 * 1000);
 
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
@@ -268,15 +273,18 @@
     return users;
   }
 
-  async function loadUsers() {
-    show("loading");
+  async function loadUsers(quiet = false) {
+    if (!quiet) show("loading");
     try {
       if (!currentUser) throw new Error("not signed in");
       const token = await currentUser.getIdToken();
       const users = await fetchCollection("users", token);
 
       const now = Date.now();
-      const isOnline = (u) => u.appLastSeen && (now - u.appLastSeen) < 3 * 60 * 1000;
+      // Online: a heartbeat in the last 3 minutes, and the app hasn't reported
+      // closing since (appClosedAt is written when its window closes).
+      const isOnline = (u) => Boolean(u.appLastSeen && (now - u.appLastSeen) < 3 * 60 * 1000 &&
+        !(u.appClosedAt && u.appClosedAt >= u.appLastSeen));
       // Online first, then most recently active in the app.
       users.sort((a, b) =>
         (isOnline(b) - isOnline(a)) ||

@@ -1,8 +1,35 @@
 # MORPHA 2.2.4
 
-Voice that types as you speak, a tidy popup, and usage tracking that actually starts.
+MORPHA on your phone (Telegram), more mail and Notion, search your own files, "tell me when…" watches, deep research, and stronger privacy — plus voice that types as you speak and a tidy popup.
 
-## What's new
+## New in this update
+
+### 📱 Use MORPHA from your phone (Telegram)
+Connect your own Telegram bot in **Setup → Connections**, pair it with a 6-digit code, and message MORPHA from anywhere. Only your own chat is answered. Send a **voice note** and MORPHA transcribes it on your PC and **replies with a voice message**.
+
+### 📧 More mail, and Notion
+- **Outlook.com** (sign in once in MORPHA's window) and **IMAP** accounts — Yahoo, Zoho, iCloud, college or work mail — with an app password. Read-only: nothing is marked as read.
+- **Notion**: search, read, create pages and add to pages you share with MORPHA.
+
+### 🔎 Search your own files
+Ask "what do my notes say about…" and MORPHA answers from your documents (txt, md, docx, pptx, xlsx, pdf…) in Documents, Desktop and Downloads, and names the file it found it in. The index stays on your PC.
+
+### ⏰ "Tell me when…"
+Ask MORPHA to watch for a **price drop**, a **page change** or words appearing on a page, or **mail from someone**. It checks in the background and tells you by notification, voice and Telegram.
+
+### 📚 Deep research
+"Deep research on …" searches several angles, reads the sources and writes a report with links to `Documents\MORPHA Research`.
+
+### 🔒 Privacy
+OTPs, card numbers, API keys and your name are **hidden from online AI models** — in your questions, the chat history and what tools find — and put back in the answer you see.
+
+### More
+- **Action log** in Setup: everything MORPHA did, when, and whether it worked, plus your active watches.
+- **NVIDIA** as a free chat model (free key from build.nvidia.com).
+- **Eye button** to show or hide passwords, tokens and API keys while you type them.
+- Passwords and tokens are stored encrypted on your PC.
+
+## Earlier in 2.2.4
 
 ### 🎙️ Your words appear in the box as you speak
 While online, MORPHA now uses the browser's own speech recognition: the command types into the text box **live, word by word**, instead of appearing in a lump after each pause — and accented English is recognised far better. Offline, it still falls back to the local Whisper model.
@@ -21,8 +48,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `d89e252616bf5bf6fad64942232a0f8424aa733d80454174b9ed27aeecee8170` |
+| `MORPHA-Setup-2.2.4.exe` | `30a14a343da4c0b0a4cbfc81de53aabcc86bae746315509b87b1671dc9961986` |
 | `MORPHA-Uninstall.exe` | `3abce033e342403434719883ed561142405149b50f82cf62c14369085c17bfc2` |
-| `MORPHA-2.2.4.zip` | `9422f9d10c21f40971eb3ebf474d27c5a18b44422fa6cf79e0d09397fd681916` |
+| `MORPHA-2.2.4.zip` | `ff42815522b269b93b68a6f0addd85dd7549fb045693b0860d71fac5841fd508` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

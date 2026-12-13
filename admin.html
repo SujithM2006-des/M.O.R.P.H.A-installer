@@ -4,15 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0a0e14" />
 <title>MORPHA — Admin</title>
 <style>
   :root { --bg:#0a0e14; --bg2:#070b12; --panel:#111823; --line:#1d2a3a; --text:#e6edf3; --dim:#8aa0b6; --cyan:#3fb6ff; --cyan2:#19d8d2; --green:#39d98a; --warn:#ffb454; }
   * { box-sizing:border-box; }
-  body { margin:0; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--text); font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif; min-height:100vh; position:relative; overflow-x:hidden; }
-  body::before { content:""; position:fixed; inset:-25%; z-index:-1; pointer-events:none; filter:blur(8px);
-    background:
+  html { background-color:#070b12; color-scheme:dark; }
+  body { margin:0; background-color:var(--bg); background-image:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--text); font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif; min-height:100vh; position:relative; overflow-x:hidden; }
+  body::before { content:""; position:fixed; inset:-25%; z-index:-1; pointer-events:none;
+    /* solid dark base under the glow: iPhone Safari must never show white here */
+    background-color:var(--bg);
+    background-image:
       radial-gradient(55vmax 55vmax at 15% 5%, rgba(63,182,255,.14), transparent 60%),
-      radial-gradient(50vmax 50vmax at 90% 12%, rgba(25,216,210,.10), transparent 60%);
+      radial-gradient(50vmax 50vmax at 90% 12%, rgba(25,216,210,.10), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
     animation:aurora 24s ease-in-out infinite alternate; }
   @keyframes aurora { 0%{transform:translate3d(0,0,0) scale(1)} 100%{transform:translate3d(-2%,2%,0) scale(1.05)} }
   .wrap { max-width:1040px; margin:0 auto; padding:28px 20px 60px; position:relative; z-index:1; }
@@ -64,6 +70,19 @@
   tr.is-restricted td { background:#1f1416; }
   tr.is-restricted td.email { color:#ff9a9a; }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation:none !important; transition:none !important } }
+  /* ---- any screen size ---- */
+  html { background:var(--bg2); -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  .tablewrap { -webkit-overflow-scrolling:touch; }
+  @media (hover:none){ .stat:hover, .btn:hover, .act:hover { transform:none; } }
+  @media (max-width:600px){
+    .wrap { padding:20px 12px 44px; }
+    h1 { font-size:20px; }
+    .stats { gap:10px; margin:14px 0; }
+    .stat { flex:1 1 calc(50% - 5px); padding:14px; }
+    .stat .n { font-size:26px; }
+    .center { padding:40px 14px; }
+    th, td { padding:9px 10px; }
+  }
 </style>
 </head>
 <body>

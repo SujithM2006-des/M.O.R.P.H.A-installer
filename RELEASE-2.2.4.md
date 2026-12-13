@@ -48,8 +48,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `5f9b955347af9c3d84dd72f25e9c54c939649037ecf77a82a7c5f53fb3dd405b` |
+| `MORPHA-Setup-2.2.4.exe` | `f65370d53a4efab4ea3aeccda551071024c27ff63b602ebfe2804c5a96f4303b` |
 | `MORPHA-Uninstall.exe` | `3abce033e342403434719883ed561142405149b50f82cf62c14369085c17bfc2` |
-| `MORPHA-2.2.4.zip` | `806615e60fc5638b01c0574d3ac8a7b96649269601b529a69e6bb88fba5d54bc` |
+| `MORPHA-2.2.4.zip` | `a2258bebf8c03c71d940ae8e3543e4f19410971db58083c57cfc5f28c455b6dc` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

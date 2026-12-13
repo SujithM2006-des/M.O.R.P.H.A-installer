@@ -11,7 +11,7 @@
 
 param(
   [string]$Version = '2.1.0',
-  [string]$Out = (Join-Path $env:USERPROFILE 'Downloads\jarvis final')
+  [string]$Out = (Join-Path $env:USERPROFILE 'Downloads\morpha final')
 )
 
 $ErrorActionPreference = 'Stop'

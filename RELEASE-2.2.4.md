@@ -4,6 +4,22 @@ MORPHA on your phone (Telegram), more mail and Notion, search your own files, "t
 
 ## New in this update
 
+### 🧹 Clear chats and manage sessions by typing
+Type these in the popup or the main window:
+- **clear morpha popup chat** empties the popup only.
+- **delete current session** deletes the open session and starts a fresh one.
+- **create a new session** starts a fresh one and keeps the others.
+- **delete all sessions** deletes every session and the chat history. Deleting is immediate and cannot be undone.
+
+### 💬 Full answers in the popup
+Ask for code, steps or an explanation and the popup gives the complete answer, with code shown neatly and not read aloud.
+
+### 🚀 Opens when you sign in
+MORPHA now opens by itself when you sign in to Windows, unless you switched it OFF. If you already have MORPHA, run this setup once to get it.
+
+### ✅ More reliable answers
+Email, open apps, to-do lists, folder counts, timers and watches now use what is really there instead of a guess.
+
 ### 📱 Use MORPHA from your phone (Telegram)
 Connect your own Telegram bot in **Setup → Connections**, pair it with a 6-digit code, and message MORPHA from anywhere. Only your own chat is answered. Send a **voice note** and MORPHA transcribes it on your PC and **replies with a voice message**.
 
@@ -48,8 +64,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `a56583a067d755fa449398352fe8ad84130c75e5b96ee093111ae19beef544e4` |
+| `MORPHA-Setup-2.2.4.exe` | `fbf196cd227b4ed6b5c1a1be0f404876409d8b06a083b869e803a39cf3030863` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `5fbdddbcd2e677baaebabb58e37b7795e7ce62c088bab30b6720762f44b54b8a` |
+| `MORPHA-2.2.4.zip` | `fd3e3d0f5e0c320cc2980ae03dfb1011d631de83a75b48821760224921d5bffa` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

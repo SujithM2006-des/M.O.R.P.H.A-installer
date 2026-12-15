@@ -4,6 +4,9 @@ MORPHA on your phone (Telegram), more mail and Notion, search your own files, "t
 
 ## New in this update
 
+### 🎵 Play songs in Spotify
+Say or type **play believer**, **play perfect by Ed Sheeran**, **play tamil songs** or **play my workout playlist**, and MORPHA opens Spotify on your PC and plays it. Free Spotify accounts work; sign in to the Spotify app once first. Add **on YouTube** to play it there instead. Without Spotify installed, songs play on YouTube.
+
 ### 🧹 Clear chats and manage sessions by typing
 Type these in the popup or the main window:
 - **clear morpha popup chat** empties the popup only.
@@ -64,8 +67,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `fbf196cd227b4ed6b5c1a1be0f404876409d8b06a083b869e803a39cf3030863` |
+| `MORPHA-Setup-2.2.4.exe` | `99955c6ee0b996defeeac3c0c9ac21c0e786d49afdde333f7b78c1d1198ae680` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `fd3e3d0f5e0c320cc2980ae03dfb1011d631de83a75b48821760224921d5bffa` |
+| `MORPHA-2.2.4.zip` | `65a45733f5362b3570924caf7f82dbeed490f3c759accc3051c53ad2d64c2963` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

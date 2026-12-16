@@ -4,6 +4,15 @@ MORPHA on your phone (Telegram), more mail and Notion, search your own files, "t
 
 ## New in this update
 
+### 📝 Large questions in the popup
+Paste or type a question of up to 100,000 characters. The box grows as you write: **Enter** sends, **Shift+Enter** starts a new line.
+
+### 🔧 Fixes
+- Popup requests no longer get lost after MORPHA restarts in the background.
+- Rain and tomorrow's weather, today's email, your newest file, currency and the clipboard are now looked up, not guessed.
+- Saying a routine's name now really runs its steps.
+- "What do you remember about me" lists exactly what is saved.
+
 ### 🎵 Play songs in Spotify
 Say or type **play believer**, **play perfect by Ed Sheeran**, **play tamil songs** or **play my workout playlist**, and MORPHA opens Spotify on your PC and plays it. Free Spotify accounts work; sign in to the Spotify app once first. Add **on YouTube** to play it there instead. Without Spotify installed, songs play on YouTube.
 
@@ -67,8 +76,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `99955c6ee0b996defeeac3c0c9ac21c0e786d49afdde333f7b78c1d1198ae680` |
+| `MORPHA-Setup-2.2.4.exe` | `df167ff6e22f1edb64058da20b8abd02914de59837d71b4e55c7d0a84f653ec1` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `65a45733f5362b3570924caf7f82dbeed490f3c759accc3051c53ad2d64c2963` |
+| `MORPHA-2.2.4.zip` | `d43f9cca62590dd6db7ab0fff627ad56aef983546505666e78282498601e873e` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

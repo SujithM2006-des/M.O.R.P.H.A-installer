@@ -4,6 +4,17 @@ MORPHA on your phone (Telegram), more mail and Notion, search your own files, "t
 
 ## New in this update
 
+### 📌 Mode 1 popup you can move
+While **mode 1** is on, drag the popup anywhere by its top bar. It stays open when you click elsewhere; type **close popup** to minimise it. With mode 1 off, the popup works as before.
+
+### 💬 Answers what you ask
+- Ask for code that passes only one test case, a program with mistakes to practise on, or reasons *not* to do something, and you get exactly that.
+- "The above code" now means MORPHA's last answer, not the code on your screen.
+- The popup's questions now go to Claude first. Code questions with words like "run" or "delete" are no longer taken for PC commands.
+
+### 🖼️ Copy a presentation from your screen (new, early version)
+With a presentation open in a web viewer that has Next and Previous buttons, say **make a copy of the ppt on my screen in my downloads folder**. MORPHA goes through it slide by slide and saves a PowerPoint file. It uses your mouse while it works, so leave the PC alone until it finishes; **stop copying** ends it. Each slide is a picture, with its text in the notes. Only copy presentations you are allowed to.
+
 ### 📝 Large questions in the popup
 Paste or type a question of up to 100,000 characters. The box grows as you write: **Enter** sends, **Shift+Enter** starts a new line.
 
@@ -76,8 +87,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `df167ff6e22f1edb64058da20b8abd02914de59837d71b4e55c7d0a84f653ec1` |
+| `MORPHA-Setup-2.2.4.exe` | `91976fd112b136e1a8c16d75f0871c667f7c28dfa587e6d34d73f9f62fa30e56` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `d43f9cca62590dd6db7ab0fff627ad56aef983546505666e78282498601e873e` |
+| `MORPHA-2.2.4.zip` | `a61e6dc673c38fa4842eedead4fff767c6c16dbbd963453a931b753ec0d867a6` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

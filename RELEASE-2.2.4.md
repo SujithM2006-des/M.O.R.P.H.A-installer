@@ -5,7 +5,7 @@ MORPHA on your phone (Telegram), more mail and Notion, search your own files, "t
 ## New in this update
 
 ### 📌 Mode 1 popup you can move
-While **mode 1** is on, drag the popup anywhere by its top bar. It stays open when you click elsewhere; type **close popup** to minimise it. With mode 1 off, the popup works as before.
+While **mode 1** is on, drag the popup anywhere by its top bar. It stays open when you click elsewhere; click its **✕** or type **close popup** to minimise it. With mode 1 off, the popup works as before.
 
 ### 💬 Answers what you ask
 - Ask for code that passes only one test case, a program with mistakes to practise on, or reasons *not* to do something, and you get exactly that.
@@ -87,8 +87,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `91976fd112b136e1a8c16d75f0871c667f7c28dfa587e6d34d73f9f62fa30e56` |
+| `MORPHA-Setup-2.2.4.exe` | `fb13b4b88cd4b92adbe00b7e26d5bd9517db508a7ae839022dd0f2fdc67fe297` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `a61e6dc673c38fa4842eedead4fff767c6c16dbbd963453a931b753ec0d867a6` |
+| `MORPHA-2.2.4.zip` | `0e895198b921f84c6b22cd7693e078cb2d4a74f1b2c2ee91dfafc3fb52285ef2` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

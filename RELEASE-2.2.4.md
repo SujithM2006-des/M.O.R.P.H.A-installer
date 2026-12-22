@@ -19,6 +19,7 @@ With a presentation open in a web viewer that has Next and Previous buttons, say
 Paste or type a question of up to 100,000 characters. The box grows as you write: **Enter** sends, **Shift+Enter** starts a new line.
 
 ### 🔧 Fixes
+- Songs play in Spotify again: Spotify changed its search page, and MORPHA now reads the new one.
 - Popup requests no longer get lost after MORPHA restarts in the background.
 - Rain and tomorrow's weather, today's email, your newest file, currency and the clipboard are now looked up, not guessed.
 - Saying a routine's name now really runs its steps.
@@ -87,8 +88,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `fb13b4b88cd4b92adbe00b7e26d5bd9517db508a7ae839022dd0f2fdc67fe297` |
+| `MORPHA-Setup-2.2.4.exe` | `9e02b59f18ae37ee65f0b0d04d6a6d4add96af9a27f0d023d14b92572344a1a8` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `0e895198b921f84c6b22cd7693e078cb2d4a74f1b2c2ee91dfafc3fb52285ef2` |
+| `MORPHA-2.2.4.zip` | `e5d2207293c3d1c3d4ddf71cf99263ca04b7226eaf592541a9295f5eba08ef6e` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

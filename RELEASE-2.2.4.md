@@ -19,6 +19,7 @@ With a presentation open in a web viewer that has Next and Previous buttons, say
 Paste or type a question of up to 100,000 characters. The box grows as you write: **Enter** sends, **Shift+Enter** starts a new line.
 
 ### 🔧 Fixes
+- The popup no longer opens by itself when people talk nearby or a video plays: MORPHA now double-checks that it really heard "Hey Morpha" before waking. In a very noisy room, say it once more if it does not wake.
 - Attach an image in the popup and ask **extract the text from this image**: MORPHA reads it at once (offline, with Windows' own text recognition) instead of saying it cannot open the file.
 - WhatsApp unread messages: MORPHA waits longer for WhatsApp to load, says so if it is still loading, tells you how many chats are unread first, and closes its WhatsApp window a few seconds after answering, so nothing is left in your taskbar.
 - Songs play in Spotify again: Spotify changed its search page, and MORPHA now reads the new one.
@@ -90,8 +91,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `1b7f54fea8135b6cfdce7226a97283fbd80522e241644c31d17e6ee8e143a771` |
+| `MORPHA-Setup-2.2.4.exe` | `1266146b054b2530da54d121f5866a0f22b38ae4ff24c4764ab692c5b2ee5172` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `1d16ce618ab3e448ca1d6fe4f22c9ef22fe161e6c3fab656e6f13d8bf69047bb` |
+| `MORPHA-2.2.4.zip` | `ecc7d89c788ebadb6d11643d3b3f3812361738d0ad73d35875ba3c1d19784f05` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

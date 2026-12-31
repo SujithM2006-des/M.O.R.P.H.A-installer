@@ -26,6 +26,8 @@ With a presentation open in a web viewer that has Next and Previous buttons, say
 Paste or type a question of up to 100,000 characters. The box grows as you write: **Enter** sends, **Shift+Enter** starts a new line.
 
 ### 🔧 Fixes
+- Videos are made in Google Flow again: Google's cookie notice was covering Flow's generate button, so MORPHA fell back to the Gemini app or still pictures. MORPHA now closes the notice first.
+- Posting to Instagram works with Instagram's new layout, where the Create button is now called "Post".
 - The popup no longer opens by itself when people talk nearby or a video plays: MORPHA now double-checks that it really heard "Hey Morpha" before waking. In a very noisy room, say it once more if it does not wake.
 - Attach an image in the popup and ask **extract the text from this image**: MORPHA reads it at once (offline, with Windows' own text recognition) instead of saying it cannot open the file.
 - WhatsApp unread messages: MORPHA waits longer for WhatsApp to load, says so if it is still loading, tells you how many chats are unread first, and closes its WhatsApp window a few seconds after answering, so nothing is left in your taskbar.
@@ -98,8 +100,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `8e99387ea953e172747ff7a299eb2d66e44a3861448465c77312e0db177f296f` |
+| `MORPHA-Setup-2.2.4.exe` | `5539855690f36948eb700050c44d1973803be8684bfd2e0ea906db86d6b43c83` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `42fde187d1907c510b3180bca5c2c6e5064ab1fc26f216c36c7ce10d09959c13` |
+| `MORPHA-2.2.4.zip` | `bcb83f36769eb9e882380650a2ffddcd155c7f04a14386a23c07225648b487fa` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.

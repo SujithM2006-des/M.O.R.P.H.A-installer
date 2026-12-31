@@ -4,6 +4,13 @@ MORPHA on your phone (Telegram), more mail and Notion, search your own files, "t
 
 ## New in this update
 
+### 📸 Instagram accounts MORPHA looks after (new, early version)
+In **Customize → Connections → Instagram**, click **+ Add account** for each profile and log in to it once in its own window (your password goes only to Instagram).
+- **Ads accounts** (for example one that promotes your work): tell MORPHA what to promote and how the content must be, with reference video links. Once a day it writes a new Reel with a caption and hashtags, makes it in Google Flow and sends it to you.
+- **AI stories accounts**: give a story script in parts. MORPHA makes every part, then sends one part a day.
+- **Nothing is posted until you approve it.** Each post waiting for you has a number: say **approve 7** in the popup (or tap Approve on Telegram), **redo 7** with what to change, or **skip 7**. The popup opens when a post is ready, with the video playing.
+- MORPHA switches on Instagram's AI label where Instagram offers it. Your PC must be on for the daily posts. Instagram changes its website often, so posting may need a fix now and then.
+
 ### 📌 Mode 1 popup you can move
 While **mode 1** is on, drag the popup anywhere by its top bar. It stays open when you click elsewhere; click its **✕** or type **close popup** to minimise it. With mode 1 off, the popup works as before.
 
@@ -91,8 +98,8 @@ The zip is larger than before because the app's packages are bundled in (no inst
 
 | File | SHA-256 |
 |------|---------|
-| `MORPHA-Setup-2.2.4.exe` | `1266146b054b2530da54d121f5866a0f22b38ae4ff24c4764ab692c5b2ee5172` |
+| `MORPHA-Setup-2.2.4.exe` | `8e99387ea953e172747ff7a299eb2d66e44a3861448465c77312e0db177f296f` |
 | `MORPHA-Uninstall.exe` | `a3c12fc12ccb0e7029725e632d1d35ccbebacba35bbbd5f770183d0dbe192575` |
-| `MORPHA-2.2.4.zip` | `ecc7d89c788ebadb6d11643d3b3f3812361738d0ad73d35875ba3c1d19784f05` |
+| `MORPHA-2.2.4.zip` | `42fde187d1907c510b3180bca5c2c6e5064ab1fc26f216c36c7ce10d09959c13` |
 
 Verify with `Get-FileHash .\MORPHA-2.2.4.zip` or check against `SHA256SUMS.txt`.
